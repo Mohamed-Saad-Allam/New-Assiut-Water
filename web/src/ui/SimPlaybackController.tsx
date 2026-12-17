@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { LoadedDataset } from '../data/types';
 import {
   extractSimIncidents,
@@ -18,14 +19,27 @@ interface SimPlaybackControllerProps {
  * so the camera reliably tracks breaks, outages, pump failures, and shortages as live simulation advances.
  */
 export const SimPlaybackController: React.FC<SimPlaybackControllerProps> = ({ data }) => {
-  const simActivated = useView((s) => s.simActivated);
-  const customRun = useView((s) => s.customRun);
-  const replayHour = useView((s) => s.replayHour);
-  const replayPlaying = useView((s) => s.replayPlaying);
-  const simSpeed = useView((s) => s.simSpeed);
-  const followSimCamera = useView((s) => s.followSimCamera);
-  const flyToPoint = useView((s) => s.flyToPoint);
-  const selectAsset = useView((s) => s.selectAsset);
+  const {
+    simActivated,
+    customRun,
+    replayHour,
+    replayPlaying,
+    simSpeed,
+    followSimCamera,
+    flyToPoint,
+    selectAsset,
+  } = useView(
+    useShallow((s) => ({
+      simActivated: s.simActivated,
+      customRun: s.customRun,
+      replayHour: s.replayHour,
+      replayPlaying: s.replayPlaying,
+      simSpeed: s.simSpeed,
+      followSimCamera: s.followSimCamera,
+      flyToPoint: s.flyToPoint,
+      selectAsset: s.selectAsset,
+    })),
+  );
 
   const hasSimResults = simActivated || customRun !== null;
   const ts = hasSimResults ? (customRun?.timeseries ?? data.timeseries) : null;

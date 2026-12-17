@@ -1,6 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { LoadedDataset } from '../data/types';
 import { useView, type LayerVisibility, type MainTab } from '../store/useView';
+
+const LiveCoordsReadout: React.FC = React.memo(() => {
+  const spanRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const formatCoords = (lat: number, lon: number) => `${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
+    let prev = useView.getState().liveCoords;
+    if (spanRef.current) {
+      spanRef.current.textContent = formatCoords(prev.lat, prev.lon);
+    }
+    return useView.subscribe((state) => {
+      if (state.liveCoords === prev) return;
+      prev = state.liveCoords;
+      if (spanRef.current) {
+        spanRef.current.textContent = formatCoords(prev.lat, prev.lon);
+      }
+    });
+  }, []);
+  return (
+    <div ref={spanRef} dir="ltr" className="font-mono-num text-right text-[0.76rem] text-[#8B949E]">
+      27.2606°N, 31.2949°E
+    </div>
+  );
+});
 
 interface TopBarProps {
   data: LoadedDataset;
@@ -27,23 +51,43 @@ const LAYER_ITEMS: { key: keyof LayerVisibility; label: string }[] = [
 ];
 
 export const TopBar: React.FC<TopBarProps> = ({ data }) => {
-  const activeTab = useView((s) => s.activeTab);
-  const setActiveTab = useView((s) => s.setActiveTab);
-  const targetMorphT = useView((s) => s.targetMorphT);
-  const setTargetMorph = useView((s) => s.setTargetMorph);
-  const mapStyle = useView((s) => s.mapStyle);
-  const setMapStyle = useView((s) => s.setMapStyle);
-  const layers = useView((s) => s.layers);
-  const toggleLayer = useView((s) => s.toggleLayer);
-  const liveCoords = useView((s) => s.liveCoords);
-  const customRun = useView((s) => s.customRun);
-  const setCustomRun = useView((s) => s.setCustomRun);
-  const setSimModalOpen = useView((s) => s.setSimModalOpen);
-  const simRunning = useView((s) => s.simRunning);
-  const resetAll = useView((s) => s.resetAll);
-  const selectAsset = useView((s) => s.selectAsset);
-  const setFocusAreaId = useView((s) => s.setFocusAreaId);
-  const flyToLatLon = useView((s) => s.flyToLatLon);
+  const {
+    activeTab,
+    setActiveTab,
+    targetMorphT,
+    setTargetMorph,
+    mapStyle,
+    setMapStyle,
+    layers,
+    toggleLayer,
+    customRun,
+    setCustomRun,
+    setSimModalOpen,
+    simRunning,
+    resetAll,
+    selectAsset,
+    setFocusAreaId,
+    flyToLatLon,
+  } = useView(
+    useShallow((s) => ({
+      activeTab: s.activeTab,
+      setActiveTab: s.setActiveTab,
+      targetMorphT: s.targetMorphT,
+      setTargetMorph: s.setTargetMorph,
+      mapStyle: s.mapStyle,
+      setMapStyle: s.setMapStyle,
+      layers: s.layers,
+      toggleLayer: s.toggleLayer,
+      customRun: s.customRun,
+      setCustomRun: s.setCustomRun,
+      setSimModalOpen: s.setSimModalOpen,
+      simRunning: s.simRunning,
+      resetAll: s.resetAll,
+      selectAsset: s.selectAsset,
+      setFocusAreaId: s.setFocusAreaId,
+      flyToLatLon: s.flyToLatLon,
+    })),
+  );
 
   const [layersOpen, setLayersOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -91,9 +135,7 @@ export const TopBar: React.FC<TopBarProps> = ({ data }) => {
           <div dir="ltr" className="text-right text-[13px] font-bold tracking-tight text-[#E6EDF3]">
             New Assiut Water Twin
           </div>
-          <div dir="ltr" className="font-mono-num text-right text-[0.76rem] text-[#8B949E]">
-            {liveCoords.lat.toFixed(4)}°N, {liveCoords.lon.toFixed(4)}°E
-          </div>
+          <LiveCoordsReadout />
         </div>
       </div>
 

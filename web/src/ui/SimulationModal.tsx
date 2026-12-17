@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { LoadedDataset } from '../data/types';
 import { runCustomSimulationJob } from '../lib/simApi';
 import { DEFAULT_SIM_PARAMS, useView, type SimulationInputParams } from '../store/useView';
@@ -17,16 +18,31 @@ const INPUT_CLS =
   'font-mono-num rounded border border-[#2E3748] bg-[#0B0E14] px-2.5 py-1.5 text-xs text-[#E6EDF3] focus:border-[#0EA5E9] focus:outline-none text-left';
 
 export const SimulationModal: React.FC<SimulationModalProps> = ({ data }) => {
-  const open = useView((s) => s.simModalOpen);
-  const setSimModalOpen = useView((s) => s.setSimModalOpen);
-  const lastSimParams = useView((s) => s.lastSimParams);
-  const setLastSimParams = useView((s) => s.setLastSimParams);
-  const simRunning = useView((s) => s.simRunning);
-  const setSimRunning = useView((s) => s.setSimRunning);
-  const simError = useView((s) => s.simError);
-  const setSimError = useView((s) => s.setSimError);
-  const setCustomRun = useView((s) => s.setCustomRun);
-  const setCrews = useView((s) => s.setCrews);
+  const {
+    open,
+    setSimModalOpen,
+    lastSimParams,
+    setLastSimParams,
+    simRunning,
+    setSimRunning,
+    simError,
+    setSimError,
+    setCustomRun,
+    setCrews,
+  } = useView(
+    useShallow((s) => ({
+      open: s.simModalOpen,
+      setSimModalOpen: s.setSimModalOpen,
+      lastSimParams: s.lastSimParams,
+      setLastSimParams: s.setLastSimParams,
+      simRunning: s.simRunning,
+      setSimRunning: s.setSimRunning,
+      simError: s.simError,
+      setSimError: s.setSimError,
+      setCustomRun: s.setCustomRun,
+      setCrews: s.setCrews,
+    })),
+  );
 
   const baselineDefaults = useMemo<SimulationInputParams>(() => {
     const a = data.results.assumptions;

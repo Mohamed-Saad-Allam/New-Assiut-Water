@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Map as MapLibreMap,
   MercatorCoordinate,
@@ -10,14 +10,16 @@ import {
 } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import * as THREE from 'three';
+import { useShallow } from 'zustand/react/shallow';
 
 setWorkerUrl(maplibreWorkerUrl);
-import type { LoadedDataset, RealArea } from '../data/types';
-import { enuToLatLon, latLonToEnu } from '../lib/geo';
+import type { DerivedNode, LoadedDataset, RealArea } from '../data/types';
+import { clampDpr, enuToLatLon } from '../lib/geo';
 import { extractSimIncidents, resolveAssetCoords, sectorLabelAr } from '../lib/incidents';
+import type { AreaAnchor } from '../lib/geoWorkerMath';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
-import { HAYY_COLOR_HEX } from '../ui/SelectedInfoCard';
-import { useView, type CameraPreset, type ZoneViewKey } from '../store/useView';
+import { useView, type CameraPreset, type MapStyleMode, type ZoneViewKey } from '../store/useView';
+import { computeAreaGeoOffThread, type ResolvedAreaGeoPayload } from '../workers/geoClient';
 import { TwinThreeScene } from './mapSceneBuilder';
 import { computeMorphMetrics, liveMorph } from './useProjection';
 
@@ -43,22 +45,6 @@ const XRAY_LAYER_IDS = [
   REAL_AREAS_XRAY_EXTRUDE_LYR,
 ] as const;
 
-interface Rect2D {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
-
-function rectsOverlap(a: Rect2D, b: Rect2D, pad = 2): boolean {
-  return !(
-    a.x2 + pad <= b.x1 ||
-    a.x1 >= b.x2 + pad ||
-    a.y2 + pad <= b.y1 ||
-    a.y1 >= b.y2 + pad
-  );
-}
-
 function boxBorderAnchor(cx: number, cy: number, bw: number, bh: number, ax: number, ay: number): [number, number] {
   const dx = ax - cx;
   const dy = ay - cy;
@@ -71,13 +57,269 @@ function boxBorderAnchor(cx: number, cy: number, bw: number, bh: number, ax: num
   return [cx + dx * t, cy + dy * t];
 }
 
-function estimateAreaBoxSize(area: RealArea): [number, number] {
-  // Comfortable Arabic pill sizing scaled cleanly for both 1366px and 1920px viewports
-  const chars = area.name_ar.length;
-  const bw = Math.max(66, Math.min(200, Math.round(chars * 7.2 + 22)));
-  const bh = area.boundary_status === 'no_published_boundary' ? 34 : 23;
-  return [bw, bh];
+interface EmergencyCallout {
+  id: string;
+  label: string;
+  subtitle: string;
+  lat: number;
+  lon: number;
 }
+
+const IntakeEdgePill: React.FC<{ hasIntake: boolean }> = React.memo(({ hasIntake }) => {
+  const showLabels = useView((s) => s.layers.labels);
+  const intakeEdgePos = useView((s) => s.intakeEdgePos);
+  const setCameraPreset = useView((s) => s.setCameraPreset);
+  if (!showLabels || !hasIntake || !intakeEdgePos) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => setCameraPreset('Raw mains')}
+      style={{
+        left: `${intakeEdgePos.x * 100}%`,
+        top: `${intakeEdgePos.y * 100}%`,
+        transform: 'translate(-50%, -50%)',
+      }}
+      className="studio-card pointer-events-auto absolute z-10 cursor-pointer rounded-lg px-2 py-1 text-[0.76rem] font-semibold text-slate-200 hover:border-slate-500"
+    >
+      <span dir="ltr" className="font-mono-num flex items-center gap-1.5 font-medium">
+        <span>INTAKE ↙ {intakeEdgePos.distKm.toFixed(1)} km</span>
+      </span>
+    </button>
+  );
+});
+
+const EmergencyCalloutsLayer: React.FC<{
+  data: LoadedDataset;
+  origin: { lat: number; lon: number };
+  incidentDomRefs: React.MutableRefObject<Map<string, HTMLDivElement>>;
+  activeCalloutsRef: React.MutableRefObject<EmergencyCallout[]>;
+  onCalloutsChanged: () => void;
+}> = React.memo(({ data, origin, incidentDomRefs, activeCalloutsRef, onCalloutsChanged }) => {
+  const hasSimResults = useView((s) => s.simActivated || s.customRun !== null);
+  const customRun = useView((s) => s.customRun);
+  const ts = hasSimResults ? (customRun?.timeseries ?? data.timeseries) : null;
+
+  // Subscribe only to discrete active emergency incident IDs string so hour ticks do not re-render DOM
+  const activeIncKey = useView((s) => {
+    const activeTs = s.simActivated || s.customRun !== null ? (s.customRun?.timeseries ?? data.timeseries) : null;
+    if (!activeTs) return '';
+    const h = Math.round(s.replayHour);
+    const incs = extractSimIncidents(activeTs);
+    const ids: string[] = [];
+    for (const inc of incs) {
+      if (
+        (inc.kind === 'break' || inc.kind === 'plant_out' || inc.kind === 'pump_fail') &&
+        h >= Math.floor(inc.t) &&
+        h <= Math.ceil(inc.t + Math.max(1, inc.duration_h))
+      ) {
+        ids.push(inc.id);
+      }
+    }
+    return ids.join('|');
+  });
+
+  const callouts = useMemo<EmergencyCallout[]>(() => {
+    if (!activeIncKey || !ts) return [];
+    const wanted = new Set(activeIncKey.split('|'));
+    const incs = extractSimIncidents(ts).filter((inc) => wanted.has(inc.id));
+    return incs
+      .map((inc) => {
+        const coords = resolveAssetCoords(data, inc.asset, inc.dma);
+        if (!coords) return null;
+        const geo = enuToLatLon(coords[0], coords[1], origin);
+        return {
+          id: inc.id,
+          label: inc.label,
+          lat: geo.lat,
+          lon: geo.lon,
+          subtitle:
+            inc.kind === 'break'
+              ? `كسر نشط — ${sectorLabelAr(inc.asset.replace(/^F-/, ''))}`
+              : inc.kind === 'plant_out'
+                ? 'توقف المحطة — جاري الاستعادة'
+                : `عطل طلمبة ${inc.asset}`,
+        };
+      })
+      .filter((x): x is EmergencyCallout => x !== null);
+  }, [activeIncKey, data, origin, ts]);
+
+  useEffect(() => {
+    activeCalloutsRef.current = callouts;
+    onCalloutsChanged();
+  }, [activeCalloutsRef, callouts, onCalloutsChanged]);
+
+  return (
+    <>
+      {callouts.map((inc) => (
+        <div
+          key={inc.id}
+          ref={(el) => {
+            if (el) incidentDomRefs.current.set(inc.id, el);
+            else incidentDomRefs.current.delete(inc.id);
+          }}
+          style={{ position: 'absolute', left: 0, top: 0, display: 'none' }}
+          className="pointer-events-none z-20"
+        >
+          <div className="callout-box alert-red" dir="rtl">
+            <span className="h-2 w-2 shrink-0 animate-ping rounded-full bg-rose-400" />
+            <div className="leading-tight text-right">
+              <div className="text-[0.84rem] font-bold text-white">{inc.label}</div>
+              <div className="text-[0.68rem] text-rose-200">{inc.subtitle}</div>
+            </div>
+          </div>
+          <div className="callout-stem" />
+        </div>
+      ))}
+    </>
+  );
+});
+
+const AreaLabelsLayer: React.FC<{
+  areas: readonly RealArea[];
+  mapStyle: MapStyleMode;
+  selectedId: string | null;
+  focusAreaId: string | null;
+  onSelectArea: (id: string) => void;
+  areaLabelDomRefs: React.MutableRefObject<Map<string, HTMLDivElement>>;
+  areaLeaderDomRefs: React.MutableRefObject<Map<string, SVGGElement>>;
+}> = React.memo(
+  ({ areas, mapStyle, selectedId, focusAreaId, onSelectArea, areaLabelDomRefs, areaLeaderDomRefs }) => (
+    <>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-hidden"
+      >
+        {areas.map((area) => (
+          <g
+            key={area.id}
+            ref={(el) => {
+              if (el) areaLeaderDomRefs.current.set(area.id, el);
+              else areaLeaderDomRefs.current.delete(area.id);
+            }}
+            style={{ opacity: 0 }}
+          >
+            <line x1="0" y1="0" x2="0" y2="0" stroke="#04060A" strokeWidth="3.0" strokeOpacity="0.92" />
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="0"
+              stroke={mapStyle === 'xray' ? '#38BDF8' : '#F8FAFC'}
+              strokeWidth="1.4"
+              strokeOpacity="0.95"
+            />
+            <circle
+              cx="0"
+              cy="0"
+              r="3.0"
+              fill={mapStyle === 'xray' ? '#38BDF8' : '#F8FAFC'}
+              stroke="#04060A"
+              strokeWidth="1.2"
+            />
+          </g>
+        ))}
+      </svg>
+
+      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+        {areas.map((area) => {
+          const isSelected = selectedId === area.id || focusAreaId === area.id;
+          const noBound = area.boundary_status === 'no_published_boundary';
+          return (
+            <div
+              key={area.id}
+              ref={(el) => {
+                if (el) areaLabelDomRefs.current.set(area.id, el);
+                else areaLabelDomRefs.current.delete(area.id);
+              }}
+              style={{ position: 'absolute', left: 0, top: 0, opacity: 0 }}
+              className="pointer-events-none"
+            >
+              <button
+                type="button"
+                onClick={() => onSelectArea(area.id)}
+                style={{
+                  boxShadow:
+                    mapStyle === 'xray'
+                      ? '0 0 12px rgba(14, 165, 233, 0.35), inset 0 0 6px rgba(56, 189, 248, 0.14)'
+                      : '0 2px 10px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(2, 6, 23, 0.9)',
+                }}
+                className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-[5px] px-1.5 py-0.5 text-center transition-colors ${
+                  isSelected
+                    ? 'border-2 border-[#7DD3FC] bg-[#0369A1] text-white'
+                    : noBound
+                      ? mapStyle === 'xray'
+                        ? 'border-[1.5px] border-dashed border-[#38BDF8]/80 bg-[#040E1E]/88 text-[#E0F2FE] hover:border-white'
+                        : 'border-[1.5px] border-dashed border-[#E2E8F0]/60 bg-[#090D15]/95 text-[#F8FAFC] hover:border-white'
+                      : mapStyle === 'xray'
+                        ? 'border-[1.5px] border-[#38BDF8]/75 bg-[#040E1E]/88 text-[#E0F2FE] hover:border-white'
+                        : 'border-[1.5px] border-[#E2E8F0]/55 bg-[#090D15]/95 text-[#F8FAFC] hover:border-white'
+                }`}
+              >
+                <span className="truncate text-[0.76rem] font-semibold leading-tight text-white">
+                  {area.name_ar}
+                </span>
+                {noBound && (
+                  <span className="text-[8px] font-medium leading-none text-[#CBD5E1]">
+                    بدون حدود منشورة
+                  </span>
+                )}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  ),
+);
+
+const LandmarkLabelsLayer: React.FC<{
+  nodes: readonly DerivedNode[];
+  selectedId: string | null;
+  tankCapMap: ReadonlyMap<string, number>;
+  initialOpacity: number;
+  labelDomRefs: React.MutableRefObject<Map<string, HTMLDivElement>>;
+  onSelectNode: (id: string, kind: DerivedNode['kind']) => void;
+}> = React.memo(({ nodes, selectedId, tankCapMap, initialOpacity, labelDomRefs, onSelectNode }) => (
+  <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+    {nodes.map((n) => {
+      const isSelected = selectedId === n.id;
+      const cap = tankCapMap.get(n.id);
+      return (
+        <div
+          key={n.id}
+          ref={(el) => {
+            if (el) labelDomRefs.current.set(n.id, el);
+            else labelDomRefs.current.delete(n.id);
+          }}
+          style={{ opacity: initialOpacity, position: 'absolute', left: 0, top: 0 }}
+          className="pointer-events-none"
+        >
+          <button
+            type="button"
+            onClick={() => onSelectNode(n.id, n.kind)}
+            className="group cursor-pointer text-right"
+          >
+            <div className={`callout-box ${isSelected ? 'hero-purple' : ''}`} dir="rtl">
+              <div className="leading-tight text-right">
+                <div dir="ltr" className="text-[0.84rem] font-semibold text-white">
+                  {CALLOUT_LABELS[n.id] ?? n.label}
+                  {cap ? ` · ${cap.toLocaleString('en-US')} m³` : ''}
+                </div>
+                <div
+                  dir="ltr"
+                  className={`font-mono-num text-right text-[0.68rem] ${isSelected ? 'text-white/90' : 'text-[#CBD5E1]'}`}
+                >
+                  {n.lat.toFixed(4)}°N, {n.lon.toFixed(4)}°E
+                </div>
+              </div>
+            </div>
+            <div className="callout-stem" />
+          </button>
+        </div>
+      );
+    })}
+  </div>
+));
 
 // Padded bounding box enclosing INTAKE (SW), New Assiut City, and Al-Rehab (NE) so 3D pitched horizon stays covered
 const WORKSPACE_MAX_BOUNDS: [[number, number], [number, number]] = [
@@ -235,59 +477,84 @@ const CALLOUT_LABELS: Record<string, string> = {
 };
 
 export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
-  const activeTab = useView((s) => s.activeTab);
-  const layers = useView((s) => s.layers);
-  const mapStyle = useView((s) => s.mapStyle);
-  const xrayOptions = useView((s) => s.xrayOptions);
-  const targetMorphT = useView((s) => s.targetMorphT);
-  const cameraPreset = useView((s) => s.cameraPreset);
-  const presetNonce = useView((s) => s.presetNonce);
-  const zoneView = useView((s) => s.zoneView);
-  const zoneNonce = useView((s) => s.zoneNonce);
-  const isolateZone = useView((s) => s.isolateZone);
-  const flyTarget = useView((s) => s.flyTarget);
-  const flyGeoTarget = useView((s) => s.flyGeoTarget);
-  const focusAreaId = useView((s) => s.focusAreaId);
-  const focusHayy = useView((s) => s.focusHayy);
-  const focusZone = useView((s) => s.focusZone);
-  const selectedId = useView((s) => s.selectedId);
-  const replayHour = useView((s) => s.replayHour);
-  const simActivated = useView((s) => s.simActivated);
-  const customRun = useView((s) => s.customRun);
-  const replayPlaying = useView((s) => s.replayPlaying);
-  const setCameraPreset = useView((s) => s.setCameraPreset);
-  const selectAsset = useView((s) => s.selectAsset);
-  const setFocusAreaId = useView((s) => s.setFocusAreaId);
-  const markUserMapDrag = useView((s) => s.markUserMapDrag);
-  const setMorphProgress = useView((s) => s.setMorphProgress);
-  const setTargetMorph = useView((s) => s.setTargetMorph);
-  const setLiveCoords = useView((s) => s.setLiveCoords);
-  const setIntakeFrustum = useView((s) => s.setIntakeFrustum);
-  const intakeEdgePos = useView((s) => s.intakeEdgePos);
+  const {
+    activeTab,
+    layers,
+    mapStyle,
+    xrayOptions,
+    targetMorphT,
+    cameraPreset,
+    presetNonce,
+    zoneView,
+    zoneNonce,
+    isolateZone,
+    flyTarget,
+    flyGeoTarget,
+    focusAreaId,
+    focusHayy,
+    focusZone,
+    selectedId,
+    selectAsset,
+    setFocusAreaId,
+    markUserMapDrag,
+    setMorphProgress,
+    setTargetMorph,
+    setLiveCoords,
+    setIntakeFrustum,
+  } = useView(
+    useShallow((s) => ({
+      activeTab: s.activeTab,
+      layers: s.layers,
+      mapStyle: s.mapStyle,
+      xrayOptions: s.xrayOptions,
+      targetMorphT: s.targetMorphT,
+      cameraPreset: s.cameraPreset,
+      presetNonce: s.presetNonce,
+      zoneView: s.zoneView,
+      zoneNonce: s.zoneNonce,
+      isolateZone: s.isolateZone,
+      flyTarget: s.flyTarget,
+      flyGeoTarget: s.flyGeoTarget,
+      focusAreaId: s.focusAreaId,
+      focusHayy: s.focusHayy,
+      focusZone: s.focusZone,
+      selectedId: s.selectedId,
+      selectAsset: s.selectAsset,
+      setFocusAreaId: s.setFocusAreaId,
+      markUserMapDrag: s.markUserMapDrag,
+      setMorphProgress: s.setMorphProgress,
+      setTargetMorph: s.setTargetMorph,
+      setLiveCoords: s.setLiveCoords,
+      setIntakeFrustum: s.setIntakeFrustum,
+    })),
+  );
 
   const [contextUi, setContextUi] = useState<'none' | 'recovering' | 'failed'>('none');
   const [remountNonce, setRemountNonce] = useState(0);
   const [styleLoadNonce, setStyleLoadNonce] = useState(0);
+  const [areaGeo, setAreaGeo] = useState<ResolvedAreaGeoPayload | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const containerSizeRef = useRef({ w: 0, h: 0 });
   const mapRef = useRef<MapLibreMap | null>(null);
   const threeSceneRef = useRef<TwinThreeScene | null>(null);
   const threeRendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const appliedStyleRef = useRef(mapStyle);
+  const areaGeoRef = useRef<ResolvedAreaGeoPayload | null>(null);
   const restoreTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const recoveryCountRef = useRef(0);
   const lastRecoveryAtRef = useRef(0);
   const labelDomRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const incidentDomRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const activeCalloutsRef = useRef<EmergencyCallout[]>([]);
   const areaLabelDomRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const areaLeaderDomRefs = useRef<Map<string, SVGGElement>>(new Map());
+  const lastLabelsViewportKeyRef = useRef('');
+  const shortAreaIdsRef = useRef<string[]>([]);
+  const shortAreaKeyRef = useRef('');
 
   const origin = data.derived.meta.origin;
-
-  const hasSimResults = simActivated || customRun !== null;
-  const activeMonteCarlo = customRun?.monte_carlo ?? data.results.monte_carlo;
-  const activeTimeseries = hasSimResults ? (customRun?.timeseries ?? data.timeseries) : null;
 
   const areaById = useMemo(() => new Map(data.areas.map((a) => [a.id, a])), [data.areas]);
   const areaByDistId = useMemo(() => {
@@ -311,205 +578,26 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
     return m;
   }, [areaByDistId, data.design.dmas]);
 
-  const shortAreaIdsAtHour = useMemo(() => {
-    if (!hasSimResults || !activeTimeseries || activeTimeseries.hourly.short_dmas.length === 0) {
-      return [] as string[];
-    }
-    const hIdx = Math.max(0, Math.min(activeTimeseries.hourly.t.length - 1, Math.round(replayHour)));
-    const shortDmas = activeTimeseries.hourly.short_dmas[hIdx] ?? [];
-    const set = new Set<string>();
-    for (const dmaId of shortDmas) {
-      for (const aid of areasByDmaId.get(dmaId) ?? []) {
-        set.add(aid);
+  // Compute area ENU projections, hulls, and collision-free label anchors in geo.worker.ts
+  useEffect(() => {
+    let cancelled = false;
+    computeAreaGeoOffThread(data.areas, data.derived.nodes, origin).then((payload) => {
+      if (cancelled) return;
+      areaGeoRef.current = payload;
+      setAreaGeo(payload);
+      lastLabelsViewportKeyRef.current = '';
+      const map = mapRef.current;
+      if (map) {
+        syncRealAreasLayers(map);
+        updateSyncedLabels();
+        map.triggerRepaint();
       }
-    }
-    return Array.from(set);
-  }, [activeTimeseries, areasByDmaId, hasSimResults, replayHour]);
-
-  const activeEmergencyCallouts = useMemo(() => {
-    if (!hasSimResults || !activeTimeseries) return [];
-    const h = Math.round(replayHour);
-    const incs = extractSimIncidents(activeTimeseries).filter(
-      (inc) =>
-        (inc.kind === 'break' || inc.kind === 'plant_out' || inc.kind === 'pump_fail') &&
-        h >= Math.floor(inc.t) &&
-        h <= Math.ceil(inc.t + Math.max(1, inc.duration_h)),
-    );
-    return incs
-      .map((inc) => {
-        const coords = resolveAssetCoords(data, inc.asset, inc.dma);
-        if (!coords) return null;
-        const geo = enuToLatLon(coords[0], coords[1], origin);
-        return {
-          id: inc.id,
-          label: inc.label,
-          kind: inc.kind,
-          asset: inc.asset,
-          lat: geo.lat,
-          lon: geo.lon,
-          subtitle:
-            inc.kind === 'break'
-              ? `كسر نشط — ${sectorLabelAr(inc.asset.replace(/^F-/, ''))}`
-              : inc.kind === 'plant_out'
-                ? 'توقف المحطة — جاري الاستعادة'
-                : `عطل طلمبة ${inc.asset}`,
-        };
-      })
-      .filter((x): x is NonNullable<typeof x> => x !== null);
-  }, [activeTimeseries, data, hasSimResults, origin, replayHour]);
-
-  // Fixed geographic anchor per area computed ONCE in ENU meters so labels stay locked to ground coordinates cleanly
-  const staticAreaAnchors = useMemo(() => {
-    const REF_M_PER_PX = 5.4; // Calibrated overview city scale (~zoom 14.6)
-    const cityRef = { x: 0, z: -1800 };
-    const placedEnu: Rect2D[] = [];
-
-    // Reserve fixed footprint of major landmark callouts so area chips stay cleanly clear of them
-    const landmarkReserveIds = new Set(['PLANT', 'INTAKE', 'T-RN', 'T-RH', 'T-Z1', 'T-RE']);
-    for (const n of data.derived.nodes) {
-      if (!landmarkReserveIds.has(n.id)) continue;
-      placedEnu.push({
-        x1: n.x - 420,
-        y1: n.z - 260,
-        x2: n.x + 420,
-        y2: n.z + 20,
-      });
-    }
-
-    const sorted = [...data.areas].sort((a, b) => {
-      if (a.boundary_status !== b.boundary_status) {
-        return a.boundary_status === 'pdf_traced' ? -1 : 1;
-      }
-      return b.pop - a.pop;
     });
-
-    const out = new Map<
-      string,
-      { labelLon: number; labelLat: number; needsLeader: boolean; bw: number; bh: number }
-    >();
-    const radiiM = [180, 290, 410, 550, 710, 890, 1090, 1310, 1550];
-    const angleOffsets = [
-      0, 0.38, -0.38, 0.76, -0.76, 1.14, -1.14, 1.52, -1.52, 1.9, -1.9, 2.28, -2.28, 2.66, -2.66, Math.PI,
-    ];
-
-    for (const area of sorted) {
-      const aEnu = latLonToEnu(area.lat, area.lon, origin);
-      const [bw, bh] = estimateAreaBoxSize(area);
-      const hwM = bw * REF_M_PER_PX * 0.5;
-      const hhM = bh * REF_M_PER_PX * 0.5;
-
-      let fitsInside = false;
-      if (area.boundary_status === 'pdf_traced' && area.rings.length > 0 && area.rings[0].length >= 3) {
-        let minX = Infinity;
-        let maxX = -Infinity;
-        let minZ = Infinity;
-        let maxZ = -Infinity;
-        for (const [lon, lat] of area.rings[0]) {
-          const vp = latLonToEnu(lat, lon, origin);
-          if (vp.x < minX) minX = vp.x;
-          if (vp.x > maxX) maxX = vp.x;
-          if (vp.z < minZ) minZ = vp.z;
-          if (vp.z > maxZ) maxZ = vp.z;
-        }
-        fitsInside = maxX - minX >= bw * 3.8 && maxZ - minZ >= bh * 3.2;
-      }
-
-      const canPlaceEnu = (cx: number, cz: number): boolean => {
-        const cand: Rect2D = { x1: cx - hwM, y1: cz - hhM, x2: cx + hwM, y2: cz + hhM };
-        for (const r of placedEnu) {
-          if (rectsOverlap(cand, r, 24)) return false;
-        }
-        return true;
-      };
-
-      let lx = aEnu.x;
-      let lz = aEnu.z;
-      let needsLeader = false;
-
-      if (!fitsInside || !canPlaceEnu(aEnu.x, aEnu.z)) {
-        needsLeader = true;
-        const baseAngle = Math.atan2(aEnu.z - cityRef.z, aEnu.x - cityRef.x);
-        let found = false;
-        outer: for (const rad of radiiM) {
-          for (const dAng of angleOffsets) {
-            const ang = baseAngle + dAng;
-            const cx = aEnu.x + Math.cos(ang) * rad;
-            const cz = aEnu.z + Math.sin(ang) * rad;
-            if (canPlaceEnu(cx, cz)) {
-              lx = cx;
-              lz = cz;
-              found = true;
-              break outer;
-            }
-          }
-        }
-        if (!found) {
-          // Deterministic fallback offset right beside area centroid if all metric rings are full
-          lx = aEnu.x + Math.cos(baseAngle) * 180;
-          lz = aEnu.z + Math.sin(baseAngle) * 180;
-        }
-      }
-
-      placedEnu.push({ x1: lx - hwM, y1: lz - hhM, x2: lx + hwM, y2: lz + hhM });
-      const geo = enuToLatLon(lx, lz, origin);
-      out.set(area.id, {
-        labelLon: geo.lon,
-        labelLat: geo.lat,
-        needsLeader,
-        bw,
-        bh,
-      });
-    }
-
-    return out;
-  }, [data.areas, data.derived.nodes, origin]);
-
-  const realAreasGeoJson = useMemo(() => {
-    const polys = data.areas
-      .filter((a) => a.boundary_status === 'pdf_traced' && a.rings.length > 0)
-      .map((a) => ({
-        type: 'Feature' as const,
-        properties: {
-          id: a.id,
-          name_ar: a.name_ar,
-          hayy: a.hayy,
-          color: HAYY_COLOR_HEX[a.hayy] ?? '#0EA5E9',
-          xray_color:
-            a.hayy === 'الحي الثالث'
-              ? '#F59E0B'
-              : a.hayy === 'مركز المدينة'
-                ? '#EF4444'
-                : a.hayy === 'الحي الثاني'
-                  ? '#22D3EE'
-                  : '#10B981',
-          xray_height: a.pop > 0 ? Math.min(64, Math.max(22, 18 + Math.round(a.pop / 180))) : 24,
-          boundary_status: a.boundary_status,
-        },
-        geometry: {
-          type: 'Polygon' as const,
-          coordinates: a.rings,
-        },
-      }));
-    const pts = data.areas
-      .filter((a) => a.boundary_status === 'no_published_boundary')
-      .map((a) => ({
-        type: 'Feature' as const,
-        properties: {
-          id: a.id,
-          name_ar: a.name_ar,
-          hayy: a.hayy,
-          color: HAYY_COLOR_HEX[a.hayy] ?? '#F59E0B',
-        },
-        geometry: {
-          type: 'Point' as const,
-          coordinates: [a.lon, a.lat],
-        },
-      }));
-    return {
-      polyFC: { type: 'FeatureCollection' as const, features: polys },
-      ptFC: { type: 'FeatureCollection' as const, features: pts },
+    return () => {
+      cancelled = true;
     };
-  }, [data.areas]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.areas, data.derived.nodes, origin]);
 
   const latestRef = useRef({
     activeTab,
@@ -523,13 +611,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
     isolateZone,
     zoneView,
     cameraPreset,
-    replayHour,
-    shortAreaIdsAtHour,
-    activeEmergencyCallouts,
-    replayPlaying,
     targetMorphT,
-    activeMonteCarlo,
-    activeTimeseries,
   });
   latestRef.current = {
     activeTab,
@@ -543,13 +625,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
     isolateZone,
     zoneView,
     cameraPreset,
-    replayHour,
-    shortAreaIdsAtHour,
-    activeEmergencyCallouts,
-    replayPlaying,
     targetMorphT,
-    activeMonteCarlo,
-    activeTimeseries,
   };
 
   const morphAnimRef = useRef({
@@ -658,34 +734,57 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
     });
   }, [data.derived.nodes, layers.labels, layers.tanks, selectedId]);
 
-  // Ground-locked area & facility labels: pure static geographic projection (zero camera drift or dodging)
-  const updateSyncedLabels = () => {
+  // Ground-locked area & facility labels: pure static geographic projection (zero camera drift or reflows)
+  const updateSyncedLabels = useCallback((force = false) => {
     const map = mapRef.current;
-    const container = mapContainerRef.current;
-    if (!map || !container) return;
+    if (!map) return;
 
-    const w = container.clientWidth;
-    const h = container.clientHeight;
-    if (w <= 0 || h <= 0) return;
+    let { w, h } = containerSizeRef.current;
+    if (w <= 0 || h <= 0) {
+      const c = mapContainerRef.current;
+      if (!c) return;
+      w = c.clientWidth;
+      h = c.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      containerSizeRef.current = { w, h };
+    }
 
     const cur = latestRef.current;
+    const m = liveMorph.metrics;
+    const zoom = map.getZoom();
+    const center = map.getCenter();
+    const pitch = map.getPitch();
+    const bearing = map.getBearing();
+    const anchors = areaGeoRef.current?.anchorsById ?? null;
+    const callouts = activeCalloutsRef.current;
+
+    const vKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(4)},${pitch.toFixed(2)},${bearing.toFixed(2)},${m.label3dOpacity.toFixed(3)},${cur.layers.labels ? 1 : 0},${cur.layers.areas ? 1 : 0},${cur.selectedId ?? ''},${cur.focusAreaId ?? ''},${cur.focusHayy ?? ''},${callouts.length},${anchors ? 1 : 0},${w}x${h}`;
+    if (!force && vKey === lastLabelsViewportKeyRef.current) return;
+    lastLabelsViewportKeyRef.current = vKey;
+
     if (!cur.layers.labels) {
       for (const dom of labelDomRefs.current.values()) {
-        dom.style.display = 'none';
+        if (dom.dataset.vis !== '0') {
+          dom.dataset.vis = '0';
+          dom.style.display = 'none';
+        }
       }
       for (const dom of areaLabelDomRefs.current.values()) {
-        dom.style.display = 'none';
+        if (dom.dataset.vis !== '0') {
+          dom.dataset.vis = '0';
+          dom.style.display = 'none';
+        }
       }
       for (const lg of areaLeaderDomRefs.current.values()) {
-        lg.style.display = 'none';
+        if (lg.dataset.vis !== '0') {
+          lg.dataset.vis = '0';
+          lg.style.display = 'none';
+        }
       }
       return;
     }
 
-    const zoom = map.getZoom();
     const showSubAreaLabels = cur.layers.areas && zoom >= 14.3;
-
-    const m = liveMorph.metrics;
     const use2dTier = m.label2dOpacity > m.label3dOpacity;
     const effectiveOpacity = use2dTier ? m.label2dOpacity : m.label3dOpacity;
     const interactive = use2dTier ? m.label2dInteractive : m.label3dInteractive;
@@ -701,17 +800,27 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
       const sy = pt.y;
 
       if (sx < -120 || sx > w + 120 || sy < -60 || sy > h + 80 || effectiveOpacity <= 0.01) {
-        dom.style.display = 'none';
+        if (dom.dataset.vis !== '0') {
+          dom.dataset.vis = '0';
+          dom.style.display = 'none';
+        }
       } else {
-        dom.style.display = 'block';
+        if (dom.dataset.vis !== '1') {
+          dom.dataset.vis = '1';
+          dom.style.display = 'block';
+        }
         dom.style.opacity = opStr;
-        dom.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+        const xf = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+        if (dom.dataset.xf !== xf) {
+          dom.dataset.xf = xf;
+          dom.style.transform = xf;
+        }
         const btn = dom.firstElementChild as HTMLElement | null;
-        if (btn) btn.style.pointerEvents = peStr;
+        if (btn && btn.style.pointerEvents !== peStr) btn.style.pointerEvents = peStr;
       }
     }
 
-    for (const inc of cur.activeEmergencyCallouts) {
+    for (const inc of callouts) {
       const dom = incidentDomRefs.current.get(inc.id);
       if (!dom) continue;
       const pt = map.project([inc.lon, inc.lat]);
@@ -723,12 +832,18 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
       }
     }
 
-    if (!cur.layers.areas) {
+    if (!cur.layers.areas || !anchors) {
       for (const dom of areaLabelDomRefs.current.values()) {
-        dom.style.display = 'none';
+        if (dom.dataset.vis !== '0') {
+          dom.dataset.vis = '0';
+          dom.style.display = 'none';
+        }
       }
       for (const lg of areaLeaderDomRefs.current.values()) {
-        lg.style.display = 'none';
+        if (lg.dataset.vis !== '0') {
+          lg.dataset.vis = '0';
+          lg.style.display = 'none';
+        }
       }
       return;
     }
@@ -736,19 +851,31 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
     for (const area of data.areas) {
       const dom = areaLabelDomRefs.current.get(area.id);
       const leaderG = areaLeaderDomRefs.current.get(area.id);
-      const anchor = staticAreaAnchors.get(area.id);
+      const anchor: AreaAnchor | undefined = anchors.get(area.id);
       if (!dom || !anchor) continue;
 
       const isActiveSelected = area.id === cur.selectedId || area.id === cur.focusAreaId;
       if (!showSubAreaLabels && !isActiveSelected) {
-        dom.style.display = 'none';
-        if (leaderG) leaderG.style.display = 'none';
+        if (dom.dataset.vis !== '0') {
+          dom.dataset.vis = '0';
+          dom.style.display = 'none';
+        }
+        if (leaderG && leaderG.dataset.vis !== '0') {
+          leaderG.dataset.vis = '0';
+          leaderG.style.display = 'none';
+        }
         continue;
       }
 
       if (cur.focusHayy && area.hayy !== cur.focusHayy && !isActiveSelected) {
-        dom.style.display = 'none';
-        if (leaderG) leaderG.style.display = 'none';
+        if (dom.dataset.vis !== '0') {
+          dom.dataset.vis = '0';
+          dom.style.display = 'none';
+        }
+        if (leaderG && leaderG.dataset.vis !== '0') {
+          leaderG.dataset.vis = '0';
+          leaderG.style.display = 'none';
+        }
         continue;
       }
 
@@ -757,16 +884,29 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
       const cy = lpt.y;
 
       if (cx < -160 || cx > w + 160 || cy < -60 || cy > h + 60) {
-        dom.style.display = 'none';
-        if (leaderG) leaderG.style.display = 'none';
+        if (dom.dataset.vis !== '0') {
+          dom.dataset.vis = '0';
+          dom.style.display = 'none';
+        }
+        if (leaderG && leaderG.dataset.vis !== '0') {
+          leaderG.dataset.vis = '0';
+          leaderG.style.display = 'none';
+        }
         continue;
       }
 
-      dom.style.display = 'block';
-      dom.style.opacity = '1';
-      dom.style.width = `${anchor.bw}px`;
-      dom.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      dom.style.pointerEvents = 'auto';
+      if (dom.dataset.vis !== '1') {
+        dom.dataset.vis = '1';
+        dom.style.display = 'block';
+        dom.style.opacity = '1';
+        dom.style.width = `${anchor.bw}px`;
+        dom.style.pointerEvents = 'auto';
+      }
+      const xf = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      if (dom.dataset.xf !== xf) {
+        dom.dataset.xf = xf;
+        dom.style.transform = xf;
+      }
 
       if (leaderG) {
         if (anchor.needsLeader) {
@@ -775,38 +915,47 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
           const casingLine = leaderG.children[0] as SVGLineElement | undefined;
           const coreLine = leaderG.children[1] as SVGLineElement | undefined;
           const dotEl = leaderG.children[2] as SVGCircleElement | undefined;
+          const x1 = apt.x.toFixed(1);
+          const y1 = apt.y.toFixed(1);
+          const x2 = lx.toFixed(1);
+          const y2 = ly.toFixed(1);
           if (casingLine) {
-            casingLine.setAttribute('x1', apt.x.toFixed(1));
-            casingLine.setAttribute('y1', apt.y.toFixed(1));
-            casingLine.setAttribute('x2', lx.toFixed(1));
-            casingLine.setAttribute('y2', ly.toFixed(1));
+            casingLine.setAttribute('x1', x1);
+            casingLine.setAttribute('y1', y1);
+            casingLine.setAttribute('x2', x2);
+            casingLine.setAttribute('y2', y2);
           }
           if (coreLine) {
-            coreLine.setAttribute('x1', apt.x.toFixed(1));
-            coreLine.setAttribute('y1', apt.y.toFixed(1));
-            coreLine.setAttribute('x2', lx.toFixed(1));
-            coreLine.setAttribute('y2', ly.toFixed(1));
+            coreLine.setAttribute('x1', x1);
+            coreLine.setAttribute('y1', y1);
+            coreLine.setAttribute('x2', x2);
+            coreLine.setAttribute('y2', y2);
           }
           if (dotEl) {
-            dotEl.setAttribute('cx', apt.x.toFixed(1));
-            dotEl.setAttribute('cy', apt.y.toFixed(1));
+            dotEl.setAttribute('cx', x1);
+            dotEl.setAttribute('cy', y1);
           }
-          leaderG.style.display = 'inline';
-          leaderG.style.opacity = '0.95';
-        } else {
+          if (leaderG.dataset.vis !== '1') {
+            leaderG.dataset.vis = '1';
+            leaderG.style.display = 'inline';
+            leaderG.style.opacity = '0.95';
+          }
+        } else if (leaderG.dataset.vis !== '0') {
+          leaderG.dataset.vis = '0';
           leaderG.style.display = 'none';
         }
       }
     }
-  };
+  }, [data.areas, landmarkLabels]);
 
   const syncRealAreasLayers = (map: MapLibreMap) => {
-    if (!map.isStyleLoaded()) return;
+    const geoPayload = areaGeoRef.current;
+    if (!map.isStyleLoaded() || !geoPayload) return;
     if (!map.getSource(REAL_AREAS_POLY_SRC)) {
-      map.addSource(REAL_AREAS_POLY_SRC, { type: 'geojson', data: realAreasGeoJson.polyFC });
+      map.addSource(REAL_AREAS_POLY_SRC, { type: 'geojson', data: geoPayload.polyFC });
     }
     if (!map.getSource(REAL_AREAS_PT_SRC)) {
-      map.addSource(REAL_AREAS_PT_SRC, { type: 'geojson', data: realAreasGeoJson.ptFC });
+      map.addSource(REAL_AREAS_PT_SRC, { type: 'geojson', data: geoPayload.ptFC });
     }
     const beforeId = map.getLayer(CUSTOM_LAYER_ID) ? CUSTOM_LAYER_ID : undefined;
     if (!map.getLayer(REAL_AREAS_FILL_LYR)) {
@@ -892,7 +1041,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
 
     const activeSel = latestRef.current.selectedId ?? latestRef.current.focusAreaId ?? '';
     const activeH = latestRef.current.focusHayy ?? '';
-    const shortIds = latestRef.current.shortAreaIdsAtHour;
+    const shortIds = shortAreaIdsRef.current;
     const hasShortExpr = ['in', ['get', 'id'], ['literal', shortIds]] as ExpressionSpecification;
     if (map.getLayer(REAL_AREAS_FILL_LYR)) {
       map.setPaintProperty(REAL_AREAS_FILL_LYR, 'fill-color', [
@@ -1052,7 +1201,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
       maxBounds: WORKSPACE_MAX_BOUNDS,
       renderWorldCopies: false,
       maxTileCacheSize: 300,
-      pixelRatio: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1,
+      pixelRatio: clampDpr(),
       fadeDuration: 0,
       canvasContextAttributes: {
         antialias: true,
@@ -1062,6 +1211,32 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
       },
     });
     mapRef.current = map;
+    containerSizeRef.current = { w: container.clientWidth, h: container.clientHeight };
+
+    const updateShortAreasForState = (state: ReturnType<typeof useView.getState>): boolean => {
+      const hasSim = state.simActivated || state.customRun !== null;
+      const ts = hasSim ? (state.customRun?.timeseries ?? data.timeseries) : null;
+      let nextIds: string[] = [];
+      if (hasSim && ts && ts.hourly.short_dmas.length > 0) {
+        const hIdx = Math.max(0, Math.min(ts.hourly.t.length - 1, Math.round(state.replayHour)));
+        const shortDmas = ts.hourly.short_dmas[hIdx] ?? [];
+        if (shortDmas.length > 0) {
+          const set = new Set<string>();
+          for (const dmaId of shortDmas) {
+            for (const aid of areasByDmaId.get(dmaId) ?? []) set.add(aid);
+          }
+          nextIds = Array.from(set);
+        }
+      }
+      const nextKey = nextIds.join(',');
+      if (nextKey === shortAreaKeyRef.current) return false;
+      shortAreaKeyRef.current = nextKey;
+      shortAreaIdsRef.current = nextIds;
+      return true;
+    };
+    updateShortAreasForState(useView.getState());
+
+    const tmpProjMat = new THREE.Matrix4();
 
     const saveCameraSnapshot = () => {
       try {
@@ -1116,6 +1291,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
             context: gl,
             antialias: true,
           });
+          renderer.setPixelRatio(clampDpr());
           renderer.autoClear = false;
           threeRendererRef.current = renderer;
         };
@@ -1214,6 +1390,8 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
           (cur.selectedId ? areaById.get(cur.selectedId) : undefined) ??
           (cur.focusAreaId ? areaById.get(cur.focusAreaId) : undefined) ??
           null;
+        const viewState = useView.getState();
+        const hasSimNow = viewState.simActivated || viewState.customRun !== null;
         threeScene.update({
           layers: cur.layers,
           focusAreaDistId: selArea?.design_district_id ?? null,
@@ -1227,19 +1405,17 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
           isXray: cur.mapStyle === 'xray',
           xrayGlow: cur.xrayOptions.depthGlow,
           showRawNow: Boolean(showRawNow),
-          replayHour: cur.replayHour,
-          monteCarlo: cur.activeMonteCarlo,
-          timeseries: cur.activeTimeseries,
+          replayHour: viewState.replayHour,
+          monteCarlo: viewState.customRun?.monte_carlo ?? data.results.monte_carlo,
+          timeseries: hasSimNow ? (viewState.customRun?.timeseries ?? data.timeseries) : null,
         });
 
         if (!prefersReducedMotion) {
           threeScene.animate(dt, elapsed);
         }
 
-        const m = new THREE.Matrix4().fromArray(
-          options.defaultProjectionData.mainMatrix as unknown as number[],
-        );
-        threeScene.camera.projectionMatrix.copy(m).multiply(localTransformMat);
+        tmpProjMat.fromArray(options.defaultProjectionData.mainMatrix as unknown as number[]);
+        threeScene.camera.projectionMatrix.copy(tmpProjMat).multiply(localTransformMat);
         threeScene.camera.projectionMatrixInverse.copy(threeScene.camera.projectionMatrix).invert();
 
         renderer.resetState();
@@ -1261,8 +1437,10 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
               }
             } else {
               const pt = map.project([intakeNode.lon, intakeNode.lat]);
-              const sx = THREE.MathUtils.clamp(pt.x / Math.max(1, container.clientWidth), 0.25, 0.78);
-              const sy = THREE.MathUtils.clamp(pt.y / Math.max(1, container.clientHeight), 0.22, 0.78);
+              const cw = Math.max(1, containerSizeRef.current.w || 1);
+              const ch = Math.max(1, containerSizeRef.current.h || 1);
+              const sx = THREE.MathUtils.clamp(pt.x / cw, 0.25, 0.78);
+              const sy = THREE.MathUtils.clamp(pt.y / ch, 0.22, 0.78);
               if (
                 tel.lastIntakeIn !== false ||
                 !tel.lastIntakeEdge ||
@@ -1282,7 +1460,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
         if (ma.active || isMapMoving) {
           if (!document.hidden && !contextIsLost) map.triggerRepaint();
         } else if (!prefersReducedMotion && !document.hidden && !contextIsLost && !idleRepaintTimer) {
-          const isSimActive = cur.replayPlaying || cur.activeEmergencyCallouts.length > 0;
+          const isSimActive = viewState.replayPlaying || activeCalloutsRef.current.length > 0;
           idleRepaintTimer = window.setTimeout(() => {
             idleRepaintTimer = null;
             if (!disposed && !contextIsLost && !document.hidden) {
@@ -1311,9 +1489,15 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
       }
     });
 
+    let lastCoordLat = initPose.center[1];
+    let lastCoordLon = initPose.center[0];
     map.on('move', () => {
       const c = map.getCenter();
-      setLiveCoords(c.lat, c.lng);
+      if (Math.abs(c.lat - lastCoordLat) > 0.00005 || Math.abs(c.lng - lastCoordLon) > 0.00005) {
+        lastCoordLat = c.lat;
+        lastCoordLon = c.lng;
+        setLiveCoords(c.lat, c.lng);
+      }
       updateSyncedLabels();
     });
 
@@ -1352,8 +1536,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
     });
 
     map.on('click', (e: MapMouseEvent) => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
+      const { w, h } = containerSizeRef.current;
       if (w <= 0 || h <= 0) return;
       const ndcX = (e.point.x / w) * 2 - 1;
       const ndcY = 1 - (e.point.y / h) * 2;
@@ -1392,14 +1575,44 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
       map.getCanvas().style.cursor = feats.length > 0 ? 'pointer' : '';
     });
 
-    const ro = new ResizeObserver(() => {
+    // Imperatively track high-frequency replayHour ticks without re-rendering React TwinCanvas
+    let lastReplayHourSub = useView.getState().replayHour;
+    let lastSimActSub = useView.getState().simActivated;
+    let lastCustomRunSub = useView.getState().customRun;
+    const unsubSim = useView.subscribe((state) => {
+      if (
+        state.replayHour === lastReplayHourSub &&
+        state.simActivated === lastSimActSub &&
+        state.customRun === lastCustomRunSub
+      ) {
+        return;
+      }
+      lastReplayHourSub = state.replayHour;
+      lastSimActSub = state.simActivated;
+      lastCustomRunSub = state.customRun;
+      if (updateShortAreasForState(state)) {
+        syncRealAreasLayers(map);
+      }
+      if (!disposed && !contextIsLost && !document.hidden) {
+        map.triggerRepaint();
+      }
+    });
+
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect) {
+        containerSizeRef.current = { w: Math.round(rect.width), h: Math.round(rect.height) };
+      } else {
+        containerSizeRef.current = { w: container.clientWidth, h: container.clientHeight };
+      }
       map.resize();
-      updateSyncedLabels();
+      updateSyncedLabels(true);
     });
     ro.observe(container);
 
     return () => {
       disposed = true;
+      unsubSim();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       if (idleRepaintTimer) window.clearTimeout(idleRepaintTimer);
@@ -1482,6 +1695,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
               id: 'xray-local-buildings',
               type: 'fill-extrusion',
               source: 'localBuildings',
+              minzoom: 13.6,
               paint: {
                 'fill-extrusion-color': '#38BDF8',
                 'fill-extrusion-height': 10,
@@ -1580,9 +1794,9 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
     const map = mapRef.current;
     if (map) syncRealAreasLayers(map);
     map?.triggerRepaint();
-    updateSyncedLabels();
+    updateSyncedLabels(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, layers, selectedId, focusAreaId, focusHayy, focusZone, replayHour, cameraPreset, customRun, simActivated]);
+  }, [activeTab, layers, selectedId, focusAreaId, focusHayy, focusZone, cameraPreset, areaGeo]);
 
   useEffect(() => {
     const ma = morphAnimRef.current;
@@ -1684,6 +1898,26 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
     [data.design.tanks],
   );
 
+  const handleSelectArea = useCallback(
+    (areaId: string) => {
+      selectAsset(areaId, 'area');
+      setFocusAreaId(areaId);
+    },
+    [selectAsset, setFocusAreaId],
+  );
+
+  const handleSelectNode = useCallback(
+    (id: string, kind: DerivedNode['kind']) => {
+      selectAsset(id, kind);
+    },
+    [selectAsset],
+  );
+
+  const handleCalloutsChanged = useCallback(() => {
+    updateSyncedLabels(true);
+    mapRef.current?.triggerRepaint();
+  }, [updateSyncedLabels]);
+
   return (
     <div className="fixed inset-0 z-0 h-full w-full overflow-hidden">
       <ErrorBoundary name="MapLibre 3D Scene">
@@ -1717,176 +1951,38 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
         </div>
       )}
 
-      {/* Leader Lines SVG for Real Area Callouts placed outside small polygons */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-hidden"
-      >
-        {data.areas.map((area) => (
-          <g
-            key={area.id}
-            ref={(el) => {
-              if (el) areaLeaderDomRefs.current.set(area.id, el);
-              else areaLeaderDomRefs.current.delete(area.id);
-            }}
-            style={{ opacity: 0 }}
-          >
-            <line x1="0" y1="0" x2="0" y2="0" stroke="#04060A" strokeWidth="3.0" strokeOpacity="0.92" />
-            <line
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="0"
-              stroke={mapStyle === 'xray' ? '#38BDF8' : '#F8FAFC'}
-              strokeWidth="1.4"
-              strokeOpacity="0.95"
-            />
-            <circle
-              cx="0"
-              cy="0"
-              r="3.0"
-              fill={mapStyle === 'xray' ? '#38BDF8' : '#F8FAFC'}
-              stroke="#04060A"
-              strokeWidth="1.2"
-            />
-          </g>
-        ))}
-      </svg>
+      {areaGeo && (
+        <AreaLabelsLayer
+          areas={data.areas}
+          mapStyle={mapStyle}
+          selectedId={selectedId}
+          focusAreaId={focusAreaId}
+          onSelectArea={handleSelectArea}
+          areaLabelDomRefs={areaLabelDomRefs}
+          areaLeaderDomRefs={areaLeaderDomRefs}
+        />
+      )}
 
-      {/* Synced Area Names + Landmark Callouts (Unified High-Contrast Theme) */}
+      <LandmarkLabelsLayer
+        nodes={landmarkLabels}
+        selectedId={selectedId}
+        tankCapMap={tankCapMap}
+        initialOpacity={m0.label3dOpacity}
+        labelDomRefs={labelDomRefs}
+        onSelectNode={handleSelectNode}
+      />
+
       <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-        {data.areas.map((area) => {
-          const isSelected = selectedId === area.id || focusAreaId === area.id;
-          const noBound = area.boundary_status === 'no_published_boundary';
-          return (
-            <div
-              key={area.id}
-              ref={(el) => {
-                if (el) areaLabelDomRefs.current.set(area.id, el);
-                else areaLabelDomRefs.current.delete(area.id);
-              }}
-              style={{ position: 'absolute', left: 0, top: 0, opacity: 0 }}
-              className="pointer-events-none"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  selectAsset(area.id, 'area');
-                  setFocusAreaId(area.id);
-                }}
-                style={{
-                  boxShadow:
-                    mapStyle === 'xray'
-                      ? '0 0 12px rgba(14, 165, 233, 0.35), inset 0 0 6px rgba(56, 189, 248, 0.14)'
-                      : '0 2px 10px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(2, 6, 23, 0.9)',
-                }}
-                className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-[5px] px-1.5 py-0.5 text-center transition-colors ${
-                  isSelected
-                    ? 'border-2 border-[#7DD3FC] bg-[#0369A1] text-white'
-                    : noBound
-                      ? mapStyle === 'xray'
-                        ? 'border-[1.5px] border-dashed border-[#38BDF8]/80 bg-[#040E1E]/88 text-[#E0F2FE] hover:border-white'
-                        : 'border-[1.5px] border-dashed border-[#E2E8F0]/60 bg-[#090D15]/95 text-[#F8FAFC] hover:border-white'
-                      : mapStyle === 'xray'
-                        ? 'border-[1.5px] border-[#38BDF8]/75 bg-[#040E1E]/88 text-[#E0F2FE] hover:border-white'
-                        : 'border-[1.5px] border-[#E2E8F0]/55 bg-[#090D15]/95 text-[#F8FAFC] hover:border-white'
-                }`}
-              >
-                <span className="truncate text-[0.76rem] font-semibold leading-tight text-white">
-                  {area.name_ar}
-                </span>
-                {noBound && (
-                  <span className="text-[8px] font-medium leading-none text-[#CBD5E1]">
-                    بدون حدود منشورة
-                  </span>
-                )}
-              </button>
-            </div>
-          );
-        })}
-
-        {landmarkLabels.map((n) => {
-          const isSelected = selectedId === n.id;
-          const cap = tankCapMap.get(n.id);
-
-          return (
-            <div
-              key={n.id}
-              ref={(el) => {
-                if (el) labelDomRefs.current.set(n.id, el);
-                else labelDomRefs.current.delete(n.id);
-              }}
-              style={{ opacity: m0.label3dOpacity, position: 'absolute', left: 0, top: 0 }}
-              className="pointer-events-none"
-            >
-              <button
-                type="button"
-                onClick={() => selectAsset(n.id, n.kind)}
-                className="group cursor-pointer text-right"
-              >
-                <div className={`callout-box ${isSelected ? 'hero-purple' : ''}`} dir="rtl">
-                  <div className="leading-tight text-right">
-                    <div
-                      dir="ltr"
-                      className="text-[0.84rem] font-semibold text-white"
-                    >
-                      {CALLOUT_LABELS[n.id] ?? n.label}
-                      {cap ? ` · ${cap.toLocaleString('en-US')} m³` : ''}
-                    </div>
-                    <div
-                      dir="ltr"
-                      className={`font-mono-num text-right text-[0.68rem] ${isSelected ? 'text-white/90' : 'text-[#CBD5E1]'}`}
-                    >
-                      {n.lat.toFixed(4)}°N, {n.lon.toFixed(4)}°E
-                    </div>
-                  </div>
-                </div>
-                <div className="callout-stem" />
-              </button>
-            </div>
-          );
-        })}
-
-        {/* Active Simulation Break / Outage / Pump-Fail Map Alert Pins */}
-        {activeEmergencyCallouts.map((inc) => (
-          <div
-            key={inc.id}
-            ref={(el) => {
-              if (el) incidentDomRefs.current.set(inc.id, el);
-              else incidentDomRefs.current.delete(inc.id);
-            }}
-            style={{ position: 'absolute', left: 0, top: 0, display: 'none' }}
-            className="pointer-events-none z-20"
-          >
-            <div className="callout-box alert-red" dir="rtl">
-              <span className="h-2 w-2 shrink-0 animate-ping rounded-full bg-rose-400" />
-              <div className="leading-tight text-right">
-                <div className="text-[0.84rem] font-bold text-white">{inc.label}</div>
-                <div className="text-[0.68rem] text-rose-200">{inc.subtitle}</div>
-              </div>
-            </div>
-            <div className="callout-stem" />
-          </div>
-        ))}
+        <EmergencyCalloutsLayer
+          data={data}
+          origin={origin}
+          incidentDomRefs={incidentDomRefs}
+          activeCalloutsRef={activeCalloutsRef}
+          onCalloutsChanged={handleCalloutsChanged}
+        />
       </div>
 
-      {/* Off-frustum intake edge pill */}
-      {layers.labels && hasIntake && intakeEdgePos && (
-        <button
-          type="button"
-          onClick={() => setCameraPreset('Raw mains')}
-          style={{
-            left: `${intakeEdgePos.x * 100}%`,
-            top: `${intakeEdgePos.y * 100}%`,
-            transform: 'translate(-50%, -50%)',
-          }}
-          className="studio-card pointer-events-auto absolute z-10 cursor-pointer rounded-lg px-2 py-1 text-[0.76rem] font-semibold text-slate-200 hover:border-slate-500"
-        >
-          <span dir="ltr" className="font-mono-num flex items-center gap-1.5 font-medium">
-            <span>INTAKE ↙ {intakeEdgePos.distKm.toFixed(1)} km</span>
-          </span>
-        </button>
-      )}
+      <IntakeEdgePill hasIntake={hasIntake} />
 
       {contextUi === 'recovering' && (
         <div className="pointer-events-none absolute bottom-16 left-1/2 z-30 -translate-x-1/2">

@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { LoadedDataset } from '../data/types';
 import { METRICS } from '../data/metrics';
 import { computeErlangC } from '../lib/erlang';
@@ -40,36 +41,71 @@ const EVENT_KIND_AR: Record<string, string> = {
 };
 
 export const OperationsOverlay: React.FC<OperationsOverlayProps> = ({ data }) => {
-  const zoneView = useView((s) => s.zoneView);
-  const setZoneView = useView((s) => s.setZoneView);
-  const isolateZone = useView((s) => s.isolateZone);
-  const setIsolateZone = useView((s) => s.setIsolateZone);
-  const sensitivity = useView((s) => s.sensitivity);
-  const setSensitivity = useView((s) => s.setSensitivity);
-  const replayHour = useView((s) => s.replayHour);
-  const replayPlaying = useView((s) => s.replayPlaying);
-  const simSpeed = useView((s) => s.simSpeed);
-  const setReplayHour = useView((s) => s.setReplayHour);
-  const setReplayPlaying = useView((s) => s.setReplayPlaying);
-  const cycleSimSpeed = useView((s) => s.cycleSimSpeed);
-  const followSimCamera = useView((s) => s.followSimCamera);
-  const setFollowSimCamera = useView((s) => s.setFollowSimCamera);
-  const skipQuietHours = useView((s) => s.skipQuietHours);
-  const setSkipQuietHours = useView((s) => s.setSkipQuietHours);
-  const bottomDrawerOpen = useView((s) => s.bottomDrawerOpen);
-  const setBottomDrawerOpen = useView((s) => s.setBottomDrawerOpen);
-  const scenariosDrawerOpen = useView((s) => s.scenariosDrawerOpen);
-  const setScenariosDrawerOpen = useView((s) => s.setScenariosDrawerOpen);
-  const simActivated = useView((s) => s.simActivated);
-  const customRun = useView((s) => s.customRun);
-  const setCustomRun = useView((s) => s.setCustomRun);
-  const setSimModalOpen = useView((s) => s.setSimModalOpen);
-  const flyToPoint = useView((s) => s.flyToPoint);
-  const toggleLayer = useView((s) => s.toggleLayer);
-  const layers = useView((s) => s.layers);
-  const selectedId = useView((s) => s.selectedId);
-  const selectAsset = useView((s) => s.selectAsset);
-  const setFocusAreaId = useView((s) => s.setFocusAreaId);
+  const {
+    zoneView,
+    setZoneView,
+    isolateZone,
+    setIsolateZone,
+    sensitivity,
+    setSensitivity,
+    replayHour,
+    replayPlaying,
+    simSpeed,
+    setReplayHour,
+    setReplayPlaying,
+    cycleSimSpeed,
+    followSimCamera,
+    setFollowSimCamera,
+    skipQuietHours,
+    setSkipQuietHours,
+    bottomDrawerOpen,
+    setBottomDrawerOpen,
+    scenariosDrawerOpen,
+    setScenariosDrawerOpen,
+    simActivated,
+    customRun,
+    setCustomRun,
+    setSimModalOpen,
+    flyToPoint,
+    toggleLayer,
+    layers,
+    selectedId,
+    selectAsset,
+    setFocusAreaId,
+  } = useView(
+    useShallow((s) => ({
+      zoneView: s.zoneView,
+      setZoneView: s.setZoneView,
+      isolateZone: s.isolateZone,
+      setIsolateZone: s.setIsolateZone,
+      sensitivity: s.sensitivity,
+      setSensitivity: s.setSensitivity,
+      replayHour: s.replayHour,
+      replayPlaying: s.replayPlaying,
+      simSpeed: s.simSpeed,
+      setReplayHour: s.setReplayHour,
+      setReplayPlaying: s.setReplayPlaying,
+      cycleSimSpeed: s.cycleSimSpeed,
+      followSimCamera: s.followSimCamera,
+      setFollowSimCamera: s.setFollowSimCamera,
+      skipQuietHours: s.skipQuietHours,
+      setSkipQuietHours: s.setSkipQuietHours,
+      bottomDrawerOpen: s.bottomDrawerOpen,
+      setBottomDrawerOpen: s.setBottomDrawerOpen,
+      scenariosDrawerOpen: s.scenariosDrawerOpen,
+      setScenariosDrawerOpen: s.setScenariosDrawerOpen,
+      simActivated: s.simActivated,
+      customRun: s.customRun,
+      setCustomRun: s.setCustomRun,
+      setSimModalOpen: s.setSimModalOpen,
+      flyToPoint: s.flyToPoint,
+      toggleLayer: s.toggleLayer,
+      layers: s.layers,
+      selectedId: s.selectedId,
+      selectAsset: s.selectAsset,
+      setFocusAreaId: s.setFocusAreaId,
+    })),
+  );
 
   const [scenarioBusyId, setScenarioBusyId] = useState<string | null>(null);
   const [scenarioError, setScenarioError] = useState<string | null>(null);

@@ -1,17 +1,11 @@
 import React from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { LoadedDataset } from '../data/types';
 import { fmtInt, fmtNum } from '../lib/format';
 import { useView } from '../store/useView';
+import { HAYY_COLOR_HEX } from '../lib/geoWorkerMath';
 
-export const HAYY_COLOR_HEX: Record<string, string> = {
-  'الحي الأول': '#0EA5E9',
-  'الحي الثاني': '#A855F7',
-  'الحي الثالث': '#F59E0B',
-  'الحي الخامس': '#EC4899',
-  'المرحلة الثانية': '#10B981',
-  'مركز المدينة': '#F43F5E',
-  'المنطقة الإقليمية': '#6366F1',
-};
+export { HAYY_COLOR_HEX };
 
 const TANK_TYPE_AR: Record<string, string> = {
   ground: 'خزان أرضي',
@@ -26,13 +20,25 @@ interface SelectedInfoCardProps {
 }
 
 export const SelectedInfoCard: React.FC<SelectedInfoCardProps> = ({ data, onClose, compact }) => {
-  const selectedId = useView((s) => s.selectedId);
-  const selectedKind = useView((s) => s.selectedKind);
-  const selectAsset = useView((s) => s.selectAsset);
-  const setFocusAreaId = useView((s) => s.setFocusAreaId);
-  const setFocusHayy = useView((s) => s.setFocusHayy);
-  const simActivated = useView((s) => s.simActivated);
-  const customRun = useView((s) => s.customRun);
+  const {
+    selectedId,
+    selectedKind,
+    selectAsset,
+    setFocusAreaId,
+    setFocusHayy,
+    simActivated,
+    customRun,
+  } = useView(
+    useShallow((s) => ({
+      selectedId: s.selectedId,
+      selectedKind: s.selectedKind,
+      selectAsset: s.selectAsset,
+      setFocusAreaId: s.setFocusAreaId,
+      setFocusHayy: s.setFocusHayy,
+      simActivated: s.simActivated,
+      customRun: s.customRun,
+    })),
+  );
 
   if (!selectedId) return null;
 

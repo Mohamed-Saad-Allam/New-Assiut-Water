@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { LoadedDataset } from '../data/types';
 import { fmtInt, fmtNum } from '../lib/format';
 import { extractSimIncidents } from '../lib/incidents';
@@ -16,17 +17,33 @@ const TANK_META: { id: string; tsKey: 'T-RN' | 'T-RH' | 'T-Z1' | null; title: st
 ];
 
 export const XrayHudOverlay: React.FC<XrayHudOverlayProps> = ({ data }) => {
-  const mapStyle = useView((s) => s.mapStyle);
-  const activeTab = useView((s) => s.activeTab);
-  const bottomDrawerOpen = useView((s) => s.bottomDrawerOpen);
-  const xrayOptions = useView((s) => s.xrayOptions);
-  const toggleXrayOption = useView((s) => s.toggleXrayOption);
-  const replayHour = useView((s) => s.replayHour);
-  const crews = useView((s) => s.crews);
-  const simActivated = useView((s) => s.simActivated);
-  const customRun = useView((s) => s.customRun);
-  const selectAsset = useView((s) => s.selectAsset);
-  const flyToLatLon = useView((s) => s.flyToLatLon);
+  const {
+    mapStyle,
+    activeTab,
+    bottomDrawerOpen,
+    xrayOptions,
+    toggleXrayOption,
+    replayHour,
+    crews,
+    simActivated,
+    customRun,
+    selectAsset,
+    flyToLatLon,
+  } = useView(
+    useShallow((s) => ({
+      mapStyle: s.mapStyle,
+      activeTab: s.activeTab,
+      bottomDrawerOpen: s.bottomDrawerOpen,
+      xrayOptions: s.xrayOptions,
+      toggleXrayOption: s.toggleXrayOption,
+      replayHour: s.replayHour,
+      crews: s.crews,
+      simActivated: s.simActivated,
+      customRun: s.customRun,
+      selectAsset: s.selectAsset,
+      flyToLatLon: s.flyToLatLon,
+    })),
+  );
 
   const hasSimResults = simActivated || customRun !== null;
   const mc = customRun?.monte_carlo ?? data.results.monte_carlo;

@@ -11,6 +11,13 @@ export interface EnuOrigin {
   lon: number;
 }
 
+export type GeoOrigin = EnuOrigin;
+
+export function clampDpr(dpr = typeof window !== 'undefined' ? window.devicePixelRatio : 1): number {
+  if (!Number.isFinite(dpr)) return 1;
+  return Math.max(1, Math.min(2, dpr));
+}
+
 export interface EnuPoint {
   x: number;
   z: number;

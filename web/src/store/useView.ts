@@ -302,7 +302,12 @@ export const useView = create<ViewState>((set) => ({
       };
     }),
   setLastSimParams: (lastSimParams) => set({ lastSimParams }),
-  setLiveCoords: (lat, lon) => set({ liveCoords: { lat, lon } }),
+  setLiveCoords: (lat, lon) =>
+    set((s) =>
+      Math.abs(lat - s.liveCoords.lat) < 0.00005 && Math.abs(lon - s.liveCoords.lon) < 0.00005
+        ? s
+        : { liveCoords: { lat, lon } },
+    ),
   setIntakeFrustum: (intakeInFrustum, intakeEdgePos) => set({ intakeInFrustum, intakeEdgePos }),
   resetAll: () =>
     set((s) => ({

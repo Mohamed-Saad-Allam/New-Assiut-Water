@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { LoadedDataset } from '../data/types';
 import { METRICS } from '../data/metrics';
 import { fmtInt, fmtNum, fmtPct } from '../lib/format';
@@ -21,15 +22,29 @@ const HAYY_ORDER = [
 ] as const;
 
 export const OverviewOverlay: React.FC<OverviewOverlayProps> = ({ data }) => {
-  const selectedId = useView((s) => s.selectedId);
-  const selectAsset = useView((s) => s.selectAsset);
-  const focusHayy = useView((s) => s.focusHayy);
-  const setFocusHayy = useView((s) => s.setFocusHayy);
-  const setFocusAreaId = useView((s) => s.setFocusAreaId);
-  const flyToPoint = useView((s) => s.flyToPoint);
-  const flyToLatLon = useView((s) => s.flyToLatLon);
-  const simActivated = useView((s) => s.simActivated);
-  const customRun = useView((s) => s.customRun);
+  const {
+    selectedId,
+    selectAsset,
+    focusHayy,
+    setFocusHayy,
+    setFocusAreaId,
+    flyToPoint,
+    flyToLatLon,
+    simActivated,
+    customRun,
+  } = useView(
+    useShallow((s) => ({
+      selectedId: s.selectedId,
+      selectAsset: s.selectAsset,
+      focusHayy: s.focusHayy,
+      setFocusHayy: s.setFocusHayy,
+      setFocusAreaId: s.setFocusAreaId,
+      flyToPoint: s.flyToPoint,
+      flyToLatLon: s.flyToLatLon,
+      simActivated: s.simActivated,
+      customRun: s.customRun,
+    })),
+  );
   const [rightListTab, setRightListTab] = useState<'areas' | 'nodes'>('areas');
 
   const hasSimResults = simActivated || customRun !== null;

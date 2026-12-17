@@ -27,6 +27,9 @@ const SECTOR_AR: Record<string, string> = {
 };
 
 export function sectorLabelAr(code: string): string {
+  if (code.startsWith('F-DMA-')) {
+    return `فرع ${SECTOR_AR[code.slice(2)] ?? code.slice(2).replace(/^DMA-/, 'قطاع ')}`;
+  }
   return SECTOR_AR[code] ?? code.replace(/^DMA-/, 'قطاع ');
 }
 
@@ -37,12 +40,17 @@ const KIND_AR: Record<IncidentKind, string> = {
   shortage: 'عجز إمداد',
 };
 
+const incidentCache = new WeakMap<TimeseriesData, SimIncident[]>();
+
 /**
  * Extract actionable network incidents (pipe breaks, plant outages, pump failures,
  * and unmet-demand episodes) from a SimPy timeseries trace, ignoring routine (Q,R) valve toggles.
+ * Results are cached per TimeseriesData object so selector/frame loops stay O(1).
  */
 export function extractSimIncidents(ts: TimeseriesData | null | undefined): SimIncident[] {
   if (!ts) return [];
+  const cached = incidentCache.get(ts);
+  if (cached) return cached;
 
   const out: SimIncident[] = [];
   const coveredHours = new Set<number>();
@@ -110,6 +118,7 @@ export function extractSimIncidents(ts: TimeseriesData | null | undefined): SimI
   }
 
   out.sort((a, b) => a.t - b.t);
+  incidentCache.set(ts, out);
   return out;
 }
 
