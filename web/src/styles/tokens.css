@@ -1,0 +1,38 @@
+:root {
+  --canvas: #0B1120;
+  --surface: #0F172A;
+  --surface-2: #1E293B;
+  --line: rgba(148, 163, 184, 0.18);
+  --line-strong: rgba(148, 163, 184, 0.32);
+  --ink: #F1F5F9;
+  --ink-2: #CBD5E1;
+  --ink-3: #94A3B8;
+  --water-050: #0C4A6E;
+  --water-100: #075985;
+  --water-300: #38BDF8;
+  --water-500: #0EA5E9;
+  --water-700: #0284C7;
+  --petrol-900: #020617;
+  --zone-1: #14B8A6;
+  --zone-2: #38BDF8;
+  --zone-3: #60A5FA;
+  --alert: #F43F5E;
+  --alert-soft: rgba(244, 63, 94, 0.14);
+  --warn: #F59E0B;
+  --ok: #10B981;
+  --derived: #94A3B8;
+  --accent: #8B5CF6;
+  --r-1: 6px;
+  --r-2: 8px;
+  --r-3: 12px;
+  --shadow-1: 0 8px 28px rgba(2, 6, 23, 0.45);
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --font-ui: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+  --font-num: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+}

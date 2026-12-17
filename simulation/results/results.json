@@ -1,0 +1,1040 @@
+{
+ "monte_carlo": {
+  "shortage_hours": {
+   "mean": 17.533333333333335,
+   "sd": 20.35474282705521,
+   "min": 0,
+   "max": 81,
+   "median": 8.5
+  },
+  "hours_counted": {
+   "mean": 8760,
+   "sd": 0.0,
+   "min": 8760,
+   "max": 8760,
+   "median": 8760.0
+  },
+  "breaks": {
+   "mean": 3.5,
+   "sd": 1.7654083569153813,
+   "min": 1,
+   "max": 7,
+   "median": 3.0
+  },
+  "shortage_m3": {
+   "mean": 4073.159728802553,
+   "sd": 5830.2816268463885,
+   "min": 0.0,
+   "max": 22494.356806516433,
+   "median": 1042.9520153269505
+  },
+  "plant_out_hours": {
+   "mean": 29.42262277431214,
+   "sd": 19.90908064095503,
+   "min": 0.7482834200554294,
+   "max": 76.30622146540952,
+   "median": 27.00576267541603
+  },
+  "break_hours": {
+   "mean": 24.42625525693868,
+   "sd": 18.62346239617981,
+   "min": 2.3169911744807905,
+   "max": 80.84749180740118,
+   "median": 19.58340201762907
+  },
+  "dma": {
+   "DMA-01": {
+    "short_hours_mean": 6.5,
+    "short_hours_sd": 13.62289739127963,
+    "short_hours_max": 72,
+    "short_m3_mean": 274.048633932511,
+    "pressure_hours_mean": 6.566666666666666,
+    "pressure_hours_sd": 14.101260778935888,
+    "pressure_hours_max": 73,
+    "events_mean": 1.2,
+    "min_pressure_mean": 0.4305951829782854,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-02": {
+    "short_hours_mean": 2.8666666666666667,
+    "short_hours_sd": 5.389702115042063,
+    "short_hours_max": 24,
+    "short_m3_mean": 51.717734718963044,
+    "pressure_hours_mean": 2.6,
+    "pressure_hours_sd": 5.44426303552648,
+    "pressure_hours_max": 24,
+    "events_mean": 0.8,
+    "min_pressure_mean": 1.2326598168151213,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-03": {
+    "short_hours_mean": 3.1333333333333333,
+    "short_hours_sd": 5.536143864540452,
+    "short_hours_max": 24,
+    "short_m3_mean": 207.6045379244087,
+    "pressure_hours_mean": 3.2,
+    "pressure_hours_sd": 5.918333098657651,
+    "pressure_hours_max": 25,
+    "events_mean": 0.8333333333333334,
+    "min_pressure_mean": 0.9582880777944033,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-04": {
+    "short_hours_mean": 7.533333333333333,
+    "short_hours_sd": 10.610477002577321,
+    "short_hours_max": 40,
+    "short_m3_mean": 533.3044155889845,
+    "pressure_hours_mean": 6.533333333333333,
+    "pressure_hours_sd": 9.386988630841925,
+    "pressure_hours_max": 35,
+    "events_mean": 1.2,
+    "min_pressure_mean": 0.4286301940717813,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-05": {
+    "short_hours_mean": 5.866666666666666,
+    "short_hours_sd": 11.13772368524596,
+    "short_hours_max": 54,
+    "short_m3_mean": 424.93334548688387,
+    "pressure_hours_mean": 4.233333333333333,
+    "pressure_hours_sd": 9.211164723071429,
+    "pressure_hours_max": 47,
+    "events_mean": 0.7666666666666667,
+    "min_pressure_mean": 0.49102462458892226,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-06": {
+    "short_hours_mean": 6.633333333333334,
+    "short_hours_sd": 11.326909944415064,
+    "short_hours_max": 54,
+    "short_m3_mean": 606.7397014283697,
+    "pressure_hours_mean": 8.1,
+    "pressure_hours_sd": 10.007830267678738,
+    "pressure_hours_max": 52,
+    "events_mean": 0.9,
+    "min_pressure_mean": 0.15263392704642942,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-07": {
+    "short_hours_mean": 5.9,
+    "short_hours_sd": 10.261091559868278,
+    "short_hours_max": 40,
+    "short_m3_mean": 708.6696414230591,
+    "pressure_hours_mean": 5,
+    "pressure_hours_sd": 8.97403662424738,
+    "pressure_hours_max": 36,
+    "events_mean": 0.9,
+    "min_pressure_mean": 0.5479121122146945,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-08": {
+    "short_hours_mean": 5.766666666666667,
+    "short_hours_sd": 10.075327400249693,
+    "short_hours_max": 40,
+    "short_m3_mean": 354.5333917155793,
+    "pressure_hours_mean": 4.766666666666667,
+    "pressure_hours_sd": 8.70127704548144,
+    "pressure_hours_max": 35,
+    "events_mean": 0.8666666666666667,
+    "min_pressure_mean": 0.7035787186906345,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-09": {
+    "short_hours_mean": 5.766666666666667,
+    "short_hours_sd": 10.075327400249693,
+    "short_hours_max": 40,
+    "short_m3_mean": 408.4485156652149,
+    "pressure_hours_mean": 4.766666666666667,
+    "pressure_hours_sd": 8.70127704548144,
+    "pressure_hours_max": 35,
+    "events_mean": 0.8666666666666667,
+    "min_pressure_mean": 0.7557826049560927,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-10": {
+    "short_hours_mean": 6.6,
+    "short_hours_sd": 10.657079024448178,
+    "short_hours_max": 40,
+    "short_m3_mean": 161.86481005565048,
+    "pressure_hours_mean": 5.6,
+    "pressure_hours_sd": 9.372299611087985,
+    "pressure_hours_max": 35,
+    "events_mean": 0.9666666666666667,
+    "min_pressure_mean": 0.9738285238317205,
+    "min_pressure_worst": -1.0
+   },
+   "DMA-11": {
+    "short_hours_mean": 5.866666666666666,
+    "short_hours_sd": 11.13772368524596,
+    "short_hours_max": 54,
+    "short_m3_mean": 341.2782039063838,
+    "pressure_hours_mean": 4.133333333333334,
+    "pressure_hours_sd": 9.236642006462931,
+    "pressure_hours_max": 47,
+    "events_mean": 0.7666666666666667,
+    "min_pressure_mean": 0.5954846702276836,
+    "min_pressure_worst": -1.0
+   }
+  },
+  "tanks": {
+   "PLANT": {
+    "cap": 6000.0,
+    "dead": 228.0,
+    "min_mean": 668.8011512120706,
+    "min_worst": 228.0,
+    "hours_at_dead_mean": 8.866666666666667,
+    "pct_empty_years": 0.8
+   },
+   "T-RN": {
+    "cap": 3000.0,
+    "dead": 168.0,
+    "min_mean": 697.42041847071,
+    "min_worst": 168.0,
+    "hours_at_dead_mean": 5.866666666666666,
+    "pct_empty_years": 0.5
+   },
+   "T-RH": {
+    "cap": 3000.0,
+    "dead": 168.0,
+    "min_mean": 1023.2867092579106,
+    "min_worst": 168.0,
+    "hours_at_dead_mean": 5.766666666666667,
+    "pct_empty_years": 0.43333333333333335
+   },
+   "T-Z1": {
+    "cap": 2000.0,
+    "dead": 148.0,
+    "min_mean": 1230.2894956811115,
+    "min_worst": 148.0,
+    "hours_at_dead_mean": 1.6333333333333333,
+    "pct_empty_years": 0.23333333333333334
+   },
+   "T-RE": {
+    "cap": 750.0,
+    "dead": 123.0,
+    "min_mean": 600.0,
+    "min_worst": 600.0,
+    "hours_at_dead_mean": 0,
+    "pct_empty_years": 0.0
+   }
+  },
+  "zone_empty_hours": {
+   "Z1": {
+    "mean": 1.6333333333333333,
+    "max": 21
+   },
+   "RN": {
+    "mean": 5.866666666666666,
+    "max": 54
+   },
+   "RH": {
+    "mean": 5.766666666666667,
+    "max": 40
+   }
+  },
+  "qr_sim": {
+   "RN": {
+    "cycles_total": 28079,
+    "stockout_cycles": 24,
+    "stockout_frac": 0.000854731293849496,
+    "cycle_mean": 5.8281990099362515,
+    "drawdown_mean": 5.8281990099362515,
+    "start_level_mean": 1893.9924598378166,
+    "start_level_sd": 116.22982440686764,
+    "cycles_per_year": 935.9666666666667
+   },
+   "RH": {
+    "cycles_total": 78096,
+    "stockout_cycles": 28,
+    "stockout_frac": 0.00035853308748207336,
+    "cycle_mean": 1.5891466912517926,
+    "drawdown_mean": 1.5891466912517926,
+    "start_level_mean": 2564.927212572457,
+    "start_level_sd": 115.5209250276727,
+    "cycles_per_year": 2603.2
+   },
+   "Z1": {
+    "cycles_total": 37,
+    "stockout_cycles": 7,
+    "stockout_frac": 0.1891891891891892,
+    "cycle_mean": 2692.3783783783783,
+    "drawdown_mean": 2692.3783783783783,
+    "start_level_mean": 1504.8590550041124,
+    "start_level_sd": 53.115515068142244,
+    "cycles_per_year": 1.2333333333333334
+   }
+  },
+  "availability_sim": {
+   "P-01": 0.9999581430745814,
+   "P-02": 0.9999885844748858,
+   "P-03": 1.0,
+   "P-04": 1.0,
+   "P-05": 1.0,
+   "MAN-01": 0.9999885844748858,
+   "T1-A": 0.999855403348554,
+   "T1-B": 0.9997716894977169,
+   "M500": 0.9992770167427701,
+   "H900": 0.9993226788432268,
+   "F-DMA-01": 0.9995852359208524,
+   "F-DMA-02": 1.0,
+   "F-DMA-03": 0.9999695585996956,
+   "F-DMA-04": 0.9997983257229832,
+   "F-DMA-05": 1.0,
+   "F-DMA-06": 0.9999124809741248,
+   "F-DMA-07": 0.9999847792998477,
+   "F-DMA-08": 1.0,
+   "F-DMA-09": 1.0,
+   "F-DMA-10": 0.9999048706240488,
+   "F-DMA-11": 1.0
+  },
+  "hours_total": 262800,
+  "cap_bound_hours": {
+   "RN": 0,
+   "RH": 0,
+   "Z1": 0
+  },
+  "hist_dmas_short": [
+   262274,
+   222,
+   0,
+   131,
+   0,
+   96,
+   0,
+   0,
+   23,
+   0,
+   0,
+   54
+  ],
+  "blocks": [
+   {
+    "block": 0,
+    "mean_short": 2.1,
+    "mean_level": 12895.974586875498
+   },
+   {
+    "block": 1,
+    "mean_short": 0.5,
+    "mean_level": 12980.12720548035
+   },
+   {
+    "block": 2,
+    "mean_short": 1.2,
+    "mean_level": 12955.068863155437
+   },
+   {
+    "block": 3,
+    "mean_short": 1.1,
+    "mean_level": 12958.430549850438
+   },
+   {
+    "block": 4,
+    "mean_short": 1.6666666666666667,
+    "mean_level": 12952.70438912548
+   },
+   {
+    "block": 5,
+    "mean_short": 1.2666666666666666,
+    "mean_level": 12938.850581218885
+   },
+   {
+    "block": 6,
+    "mean_short": 1.9,
+    "mean_level": 12936.87094431326
+   },
+   {
+    "block": 7,
+    "mean_short": 1.2333333333333334,
+    "mean_level": 12933.668041863808
+   },
+   {
+    "block": 8,
+    "mean_short": 0.6,
+    "mean_level": 12907.532489081272
+   },
+   {
+    "block": 9,
+    "mean_short": 1.6333333333333333,
+    "mean_level": 12902.8845949646
+   },
+   {
+    "block": 10,
+    "mean_short": 1.5666666666666667,
+    "mean_level": 12880.231311679838
+   },
+   {
+    "block": 11,
+    "mean_short": 0.43333333333333335,
+    "mean_level": 12902.891549724578
+   },
+   {
+    "block": 12,
+    "mean_short": 4.133333333333334,
+    "mean_level": 12860.75181736079
+   }
+  ],
+  "n_reps": 30,
+  "hours_per_rep": 8760,
+  "warmup_h": 720
+ },
+ "sensitivity_break": [
+  {
+   "label": "break x1.0",
+   "kw": {
+    "break_scale": 1.0
+   },
+   "n": 10,
+   "shortage_hours_mean": 16.3,
+   "shortage_hours_sd": 14.893287078412207,
+   "shortage_m3_mean": 4326.513454634517,
+   "pressure_hours_mean": 58.5,
+   "shortage_dmas_mean": 6.5,
+   "plant_out_mean": 40.367389039897084,
+   "breaks_mean": 3.9
+  },
+  {
+   "label": "break x2.0",
+   "kw": {
+    "break_scale": 2.0
+   },
+   "n": 10,
+   "shortage_hours_mean": 22.1,
+   "shortage_hours_sd": 15.883639381451594,
+   "shortage_m3_mean": 4902.652118701293,
+   "pressure_hours_mean": 74.3,
+   "shortage_dmas_mean": 7.8,
+   "plant_out_mean": 36.72394374025573,
+   "breaks_mean": 7.1
+  },
+  {
+   "label": "break x3.0",
+   "kw": {
+    "break_scale": 3.0
+   },
+   "n": 10,
+   "shortage_hours_mean": 31,
+   "shortage_hours_sd": 15.931101656822104,
+   "shortage_m3_mean": 3081.516878279818,
+   "pressure_hours_mean": 49.4,
+   "shortage_dmas_mean": 6.2,
+   "plant_out_mean": 26.27031551231424,
+   "breaks_mean": 9.8
+  },
+  {
+   "label": "break x4.0",
+   "kw": {
+    "break_scale": 4.0
+   },
+   "n": 10,
+   "shortage_hours_mean": 29.2,
+   "shortage_hours_sd": 11.232096865679177,
+   "shortage_m3_mean": 4136.473206485495,
+   "pressure_hours_mean": 56.7,
+   "shortage_dmas_mean": 7.2,
+   "plant_out_mean": 25.4589411336909,
+   "breaks_mean": 12.2
+  }
+ ],
+ "sensitivity_pop": [
+  {
+   "label": "pop 85344",
+   "kw": {
+    "pop_scale": 1.0
+   },
+   "n": 10,
+   "shortage_hours_mean": 16.3,
+   "shortage_hours_sd": 14.893287078412207,
+   "shortage_m3_mean": 4326.513454634517,
+   "pressure_hours_mean": 58.5,
+   "shortage_dmas_mean": 6.5,
+   "plant_out_mean": 40.367389039897084,
+   "breaks_mean": 3.9
+  },
+  {
+   "label": "pop 110000",
+   "kw": {
+    "pop_scale": 1.2889013873265842
+   },
+   "n": 10,
+   "shortage_hours_mean": 39.2,
+   "shortage_hours_sd": 23.82351779229927,
+   "shortage_m3_mean": 12719.54162541098,
+   "pressure_hours_mean": 488.6,
+   "shortage_dmas_mean": 9,
+   "plant_out_mean": 40.367389039897084,
+   "breaks_mean": 3.9
+  },
+  {
+   "label": "pop 135000",
+   "kw": {
+    "pop_scale": 1.5818335208098988
+   },
+   "n": 10,
+   "shortage_hours_mean": 615.4,
+   "shortage_hours_sd": 68.57579747986895,
+   "shortage_m3_mean": 182636.083129271,
+   "pressure_hours_mean": 2986.7,
+   "shortage_dmas_mean": 10.8,
+   "plant_out_mean": 40.367389039897084,
+   "breaks_mean": 3.9
+  },
+  {
+   "label": "pop 155000",
+   "kw": {
+    "pop_scale": 1.8161792275965505
+   },
+   "n": 10,
+   "shortage_hours_mean": 2243.2,
+   "shortage_hours_sd": 92.74567375355036,
+   "shortage_m3_mean": 832455.1077396452,
+   "pressure_hours_mean": 5644.7,
+   "shortage_dmas_mean": 11,
+   "plant_out_mean": 40.367389039897084,
+   "breaks_mean": 3.9
+  },
+  {
+   "label": "pop 175000",
+   "kw": {
+    "pop_scale": 2.050524934383202
+   },
+   "n": 10,
+   "shortage_hours_mean": 4058.1,
+   "shortage_hours_sd": 101.94454374805942,
+   "shortage_m3_mean": 1935976.7802304216,
+   "pressure_hours_mean": 7566.8,
+   "shortage_dmas_mean": 11,
+   "plant_out_mean": 40.367389039897084,
+   "breaks_mean": 3.9
+  }
+ ],
+ "sensitivity_pump": [
+  {
+   "label": "unit lost P-01",
+   "kw": {
+    "lost_pump_group": "P-01"
+   },
+   "n": 10,
+   "shortage_hours_mean": 15.9,
+   "shortage_hours_sd": 10.034440691936945,
+   "shortage_m3_mean": 3173.3836040160995,
+   "pressure_hours_mean": 47.6,
+   "shortage_dmas_mean": 7.4,
+   "plant_out_mean": 31.788589260295353,
+   "breaks_mean": 1.9
+  },
+  {
+   "label": "unit lost P-02",
+   "kw": {
+    "lost_pump_group": "P-02"
+   },
+   "n": 10,
+   "shortage_hours_mean": 15.5,
+   "shortage_hours_sd": 10.452272480183437,
+   "shortage_m3_mean": 3121.7236909257317,
+   "pressure_hours_mean": 47.6,
+   "shortage_dmas_mean": 7.1,
+   "plant_out_mean": 31.788589260295353,
+   "breaks_mean": 1.9
+  },
+  {
+   "label": "unit lost P-03",
+   "kw": {
+    "lost_pump_group": "P-03"
+   },
+   "n": 10,
+   "shortage_hours_mean": 15.5,
+   "shortage_hours_sd": 10.452272480183437,
+   "shortage_m3_mean": 3121.7236909257317,
+   "pressure_hours_mean": 47.6,
+   "shortage_dmas_mean": 7.1,
+   "plant_out_mean": 31.788589260295353,
+   "breaks_mean": 1.9
+  }
+ ],
+ "variant": [
+  {
+   "label": "DMA-01 on T-RH",
+   "kw": {
+    "dma01_on_rh": true
+   },
+   "n": 10,
+   "shortage_hours_mean": 16.1,
+   "shortage_hours_sd": 14.341896666759247,
+   "shortage_m3_mean": 5150.097390480699,
+   "pressure_hours_mean": 72.2,
+   "shortage_dmas_mean": 5.7,
+   "plant_out_mean": 40.367389039897084,
+   "breaks_mean": 3.9
+  }
+ ],
+ "validation": [
+  {
+   "item": "Availability, M500 (single main, no redundancy)",
+   "analytic": 0.9994579480892153,
+   "unit": "-",
+   "sim_key": "M500",
+   "note": "MTTF 11063 h (0.79 breaks/yr), MTTR 6 h",
+   "simulated": 0.9992770167427701,
+   "pct_error": -0.018102947381733667,
+   "analytic_unavail_h_yr": 4.748374738474088,
+   "sim_unavail_h_yr": 6.333333333333564
+  },
+  {
+   "item": "Availability, H900 (single main, no redundancy)",
+   "analytic": 0.9995962179003638,
+   "unit": "-",
+   "sim_key": "H900",
+   "note": "MTTF 14853 h (0.59 breaks/yr), MTTR 6 h",
+   "simulated": 0.9993226788432268,
+   "pct_error": -0.02736495519276485,
+   "analytic_unavail_h_yr": 3.5371311928131766,
+   "sim_unavail_h_yr": 5.933333333333355
+  },
+  {
+   "item": "Availability, T1-A (single main, no redundancy)",
+   "analytic": 0.9998655865625516,
+   "unit": "-",
+   "sim_key": "T1-A",
+   "note": "MTTF 44632 h (0.20 breaks/yr), MTTR 6 h",
+   "simulated": 0.999855403348554,
+   "pct_error": -0.001018458294239663,
+   "analytic_unavail_h_yr": 1.1774617120475916,
+   "sim_unavail_h_yr": 1.2666666666665183
+  },
+  {
+   "item": "Availability, T1 (2x600 in parallel, 1 required)",
+   "analytic": 0.9999999819330279,
+   "unit": "-",
+   "sim_key": "T1-PAIR",
+   "note": "2 identical lines, each A=0.999866",
+   "simulated": 0.9999581430745814,
+   "pct_error": -0.004183885920234281,
+   "analytic_unavail_h_yr": 0.00015826667595142396,
+   "sim_unavail_h_yr": 0.3666666666667773
+  },
+  {
+   "item": "Availability, P-01 (4 units, 3 required)",
+   "analytic": 0.999976159282679,
+   "unit": "-",
+   "sim_key": "P-01",
+   "note": "unit A = 0.998004 (MTTF 4000 h, MTTR 8 h)",
+   "simulated": 0.9999581430745814,
+   "pct_error": -0.0018016637627169035,
+   "analytic_unavail_h_yr": 0.20884468373176368,
+   "sim_unavail_h_yr": 0.3666666666667773
+  },
+  {
+   "item": "Availability, P-02 (3 units, 2 required)",
+   "analytic": 0.9999880637607658,
+   "unit": "-",
+   "sim_key": "P-02",
+   "note": "unit A = 0.998004 (MTTF 4000 h, MTTR 8 h)",
+   "simulated": 0.9999885844748858,
+   "pct_error": 5.2072033548722806e-05,
+   "analytic_unavail_h_yr": 0.10456145569188724,
+   "sim_unavail_h_yr": 0.10000000000029541
+  },
+  {
+   "item": "Availability, P-03 (3 units, 2 required)",
+   "analytic": 0.9999880637607658,
+   "unit": "-",
+   "sim_key": "P-03",
+   "note": "unit A = 0.998004 (MTTF 4000 h, MTTR 8 h)",
+   "simulated": 1.0,
+   "pct_error": 0.0011936381709741382,
+   "analytic_unavail_h_yr": 0.10456145569188724,
+   "sim_unavail_h_yr": 0.0
+  },
+  {
+   "item": "Availability, P-04 (2 units, 1 required)",
+   "analytic": 0.9999960159521276,
+   "unit": "-",
+   "sim_key": "P-04",
+   "note": "unit A = 0.998004 (MTTF 4000 h, MTTR 8 h)",
+   "simulated": 1.0,
+   "pct_error": 0.00039840637450858416,
+   "analytic_unavail_h_yr": 0.034900259362093955,
+   "sim_unavail_h_yr": 0.0
+  },
+  {
+   "item": "Availability, P-05 (2 units, 1 required)",
+   "analytic": 0.9999960159521276,
+   "unit": "-",
+   "sim_key": "P-05",
+   "note": "unit A = 0.998004 (MTTF 4000 h, MTTR 8 h)",
+   "simulated": 1.0,
+   "pct_error": 0.00039840637450858416,
+   "analytic_unavail_h_yr": 0.034900259362093955,
+   "sim_unavail_h_yr": 0.0
+  },
+  {
+   "item": "Availability, treatment plant",
+   "analytic": 0.9966777408637874,
+   "unit": "-",
+   "sim_key": "PLANT",
+   "note": "MTBF 1500 h, MTTR 5 h",
+   "simulated": 0.9966412531079553,
+   "pct_error": -0.003660938168486672,
+   "analytic_unavail_h_yr": 29.10299003322278,
+   "sim_unavail_h_yr": 29.422622774311918
+  },
+  {
+   "item": "Drawdown time, T-RN (top to reorder)",
+   "analytic": 3.8129832541161175,
+   "unit": "h",
+   "sim_key": "DRAW-RN",
+   "note": "Q=953 m3 / 250 m3/h",
+   "simulated": 5.8281990099362515,
+   "pct_error": 52.85141899442405
+  },
+  {
+   "item": "Cycle length, T-RN (drawdown + refill)",
+   "analytic": 4.98842732916111,
+   "unit": "h",
+   "sim_key": "CYC-RN",
+   "note": "refill at design trunk capacity 295 L/s less mean demand",
+   "simulated": 5.8281990099362515,
+   "pct_error": 16.834397403487163
+  },
+  {
+   "item": "Reorder point R, T-RN",
+   "analytic": 2047.3642637916291,
+   "unit": "m3",
+   "sim_key": "R-RN",
+   "note": "dead 168 + d*L + 1.645*sd*sqrt(L), L=6 h",
+   "simulated": 1893.9924598378166,
+   "pct_error": -7.491183013509022
+  },
+  {
+   "item": "Drawdown time, T-RH (top to reorder)",
+   "analytic": 0.8400537634408602,
+   "unit": "h",
+   "sim_key": "DRAW-RH",
+   "note": "Q=300 m3 / 357 m3/h",
+   "simulated": 1.5891466912517926,
+   "pct_error": 89.1720221266134
+  },
+  {
+   "item": "Cycle length, T-RH (drawdown + refill)",
+   "analytic": 0.9375129515114101,
+   "unit": "h",
+   "sim_key": "CYC-RH",
+   "note": "refill at design trunk capacity 954 L/s less mean demand",
+   "simulated": 1.5891466912517926,
+   "pct_error": 69.50663867521533
+  },
+  {
+   "item": "Reorder point R, T-RH",
+   "analytic": 2854.3535298001384,
+   "unit": "m3",
+   "sim_key": "R-RH",
+   "note": "dead 168 + d*L + 1.645*sd*sqrt(L), L=6 h",
+   "simulated": 2564.927212572457,
+   "pct_error": -10.139820250224824
+  },
+  {
+   "item": "Stock-out risk per inlet cycle, nominal (z=1.645)",
+   "analytic": 0.05,
+   "unit": "-",
+   "sim_key": "STOCKOUT",
+   "note": "normal demand during lead time only",
+   "simulated": 0.0006066321906657847,
+   "pct_error": -98.78673561866843
+  }
+ ],
+ "sensitivity_power": [
+  {
+   "label": "power outage 4-16 h, no standby generation",
+   "kw": {
+    "plant_outage_hours": [
+     4.0,
+     16.0
+    ]
+   },
+   "n": 10,
+   "shortage_hours_mean": 26,
+   "shortage_hours_sd": 19.621416870348583,
+   "shortage_m3_mean": 7199.497509200964,
+   "pressure_hours_mean": 90.6,
+   "shortage_dmas_mean": 8.5,
+   "plant_out_mean": 72.26986062497159,
+   "breaks_mean": 4
+  }
+ ],
+ "attribution": [
+  {
+   "label": "no plant outages",
+   "kw": {
+    "disable": [
+     "plant"
+    ]
+   },
+   "n": 10,
+   "shortage_hours_mean": 5,
+   "shortage_hours_sd": 7.874007874011811,
+   "shortage_m3_mean": 531.8440084249082,
+   "pressure_hours_mean": 11.1,
+   "shortage_dmas_mean": 1.9,
+   "plant_out_mean": 0.0,
+   "breaks_mean": 1.9
+  },
+  {
+   "label": "no pipe breaks",
+   "kw": {
+    "disable": [
+     "breaks"
+    ]
+   },
+   "n": 10,
+   "shortage_hours_mean": 3.5,
+   "shortage_hours_sd": 6.360031446463139,
+   "shortage_m3_mean": 1247.2163941787808,
+   "pressure_hours_mean": 16.9,
+   "shortage_dmas_mean": 3.1,
+   "plant_out_mean": 30.03966646657576,
+   "breaks_mean": 0
+  },
+  {
+   "label": "no pump unit failures",
+   "kw": {
+    "disable": [
+     "pumps"
+    ]
+   },
+   "n": 10,
+   "shortage_hours_mean": 11,
+   "shortage_hours_sd": 8.426149773176359,
+   "shortage_m3_mean": 2970.9973659542843,
+   "pressure_hours_mean": 48.9,
+   "shortage_dmas_mean": 7.5,
+   "plant_out_mean": 35.21143389604315,
+   "breaks_mean": 3.3
+  }
+ ],
+ "assumptions": {
+  "tank_depth_m": {
+   "PLANT": 4.0,
+   "T-RN": 4.0,
+   "T-RH": 4.0,
+   "T-Z1": 4.0,
+   "T-RE": 3.0,
+   "T-E1": 4.0
+  },
+  "break_rate_ductile_per_km_yr": 0.095,
+  "break_rate_pe_per_km_yr": 0.007,
+  "break_repair_mean_h": 6.0,
+  "n_repair_crews": 2,
+  "pump_mttf_h": 4000.0,
+  "pump_mttr_h": 8.0,
+  "plant_mtbf_h": 1500.0,
+  "plant_mttr_h": 5.0,
+  "plant_power_outage_h": null,
+  "day_factor_sd": 0.12,
+  "day_factor_clip": [
+   0.8,
+   1.35
+  ],
+  "hour_noise_sigma": 0.1,
+  "pump_shutoff_factor": 1.3,
+  "dead_storage_frac": 0.02,
+  "tz1_outlet_ls": 68.0,
+  "plant_outlet_hgl": 131.4
+ },
+ "qr_setpoints": {
+  "RN": {
+   "dbar": 69.4,
+   "L_h": 6.0,
+   "L_eff_h": 7.0,
+   "R_reliability": 2047.3642637916291,
+   "R_op": 2047.3642637916291,
+   "cap": 3000.0,
+   "tank": "T-RN",
+   "pump": "P-02",
+   "q_refill": 952.6357362083709,
+   "source": "M500"
+  },
+  "RH": {
+   "dbar": 99.2,
+   "L_h": 6.0,
+   "L_eff_h": 7.0,
+   "R_reliability": 2854.3535298001384,
+   "R_op": 2700.0,
+   "cap": 3000.0,
+   "tank": "T-RH",
+   "pump": "P-03",
+   "q_refill": 300.0,
+   "source": "H900"
+  },
+  "Z1": {
+   "dbar": 52.7,
+   "L_h": 8.0,
+   "L_eff_h": 9.0,
+   "R_reliability": 1967.8321840000003,
+   "R_op": 1588.0,
+   "cap": 2000.0,
+   "tank": "T-Z1",
+   "pump": "P-05",
+   "q_refill": 412.0,
+   "source": "P-05"
+  }
+ },
+ "design_p": {
+  "pop": 85344,
+  "lpc": 200,
+  "kmax": 1.3,
+  "kph": 1.8,
+  "plant_m3d": 35000,
+  "plant_ls": 405,
+  "units": 12736,
+  "units_under": 7584,
+  "ppu": 4.2,
+  "zone_hgl": {
+   "1": 124,
+   "2": 136,
+   "3": 148
+  },
+  "nonres": 0.12,
+  "c": 130,
+  "dma_count": 11,
+  "zone_bands": {
+   "1": "\u0623\u0639\u0644\u0649 \u0623\u0631\u0636 \u226494 \u0645",
+   "2": "94\u2013106 \u0645",
+   "3": ">106 \u0645"
+  },
+  "design_criteria": {
+   "v_max": "1.5 \u0645/\u062b",
+   "hf_max": "5 \u0645 \u0639\u0646\u062f C=130",
+   "p_min_high": "2.5 \u0628\u0627\u0631 \u0639\u0646\u062f \u0623\u0639\u0644\u0649 \u0623\u0631\u0636",
+   "p_max_low": "6.0 \u0628\u0627\u0631 \u0639\u0646\u062f \u0623\u0648\u0637\u0649 \u0623\u0631\u0636"
+  },
+  "pressure_basis": "\u0627\u0644\u0636\u063a\u0648\u0637 \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0639\u0646\u062f \u0645\u062f\u062e\u0644 \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0639\u0632\u0644. \u0623\u0633\u0648\u0623 \u0639\u0645\u064a\u0644 = \u0645\u062f\u062e\u0644 \u2212 1.0 \u0628\u0627\u0631 (\u0641\u0642\u062f \u0627\u0644\u0634\u0628\u0643\u0629 \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629 + \u0627\u0644\u0639\u062f\u0627\u062f)\u060c \u0648\u0627\u0644\u062d\u062f 1.5 \u0628\u0627\u0631.",
+  "storage_note": "\u0627\u0644\u062a\u062e\u0632\u064a\u0646: 6,000 \u0645\u00b3 \u0623\u0631\u0636\u064a + 1,000 \u0645\u00b3 \u0639\u0627\u0644\u064a \u0628\u0627\u0644\u0645\u062d\u0637\u0629\u060c 3,000 \u0645\u00b3 \u0627\u0644\u062f\u0627\u0626\u0631\u064a\u060c 3,000 \u0645\u00b3 \u0627\u0644\u0631\u062d\u0627\u0628\u060c 750 \u0645\u00b3 \u0627\u0644\u062f\u0648\u0627\u0631 \u0627\u0644\u0634\u0631\u0642\u064a (\u0637\u0648\u0627\u0631\u0626)\u060c \u06482,000 \u0645\u00b3 \u062e\u0632\u0627\u0646 \u0645\u0631\u062a\u0641\u0639 \u062c\u062f\u064a\u062f \u0644\u0644\u0645\u0646\u0637\u0642\u0629 1 = 15,750 \u0645\u00b3 = 0.82 \u064a\u0648\u0645 \u0645\u0646 \u0627\u0644\u0637\u0644\u0628 \u0627\u0644\u0645\u062a\u0648\u0633\u0637 (19,119 \u0645\u00b3/\u064a\u0648\u0645).",
+  "production_note": "\u0625\u0646\u062a\u0627\u062c \u0627\u0644\u0645\u062d\u0637\u0629 35,000 \u0645\u00b3/\u064a\u0648\u0645 (405 \u0644\u062a\u0631/\u062b) \u0645\u0642\u0627\u0628\u0644 \u0637\u0644\u0628 19,119 \u0645\u00b3/\u064a\u0648\u0645 (221 \u0644\u062a\u0631/\u062b) \u0644\u064085,344 \u0646\u0633\u0645\u0629. \u0627\u0644\u0637\u0627\u0642\u0629 \u0627\u0644\u0625\u0636\u0627\u0641\u064a\u0629 \u0644\u0644\u0646\u0645\u0648 \u062d\u062a\u0649 175,000 \u0646\u0633\u0645\u0629 \u0639\u0644\u0649 200 \u0644\u062a\u0631/\u0641\u0631\u062f/\u064a\u0648\u0645 \u2014 \u0645\u0634 \u0641\u0627\u0626\u0636 \u062a\u0634\u063a\u064a\u0644\u064a.",
+  "drawing_checks": {
+   "prv_count": 5,
+   "dma_count": 11,
+   "legend_must_match": "v19"
+  },
+  "version": "v27",
+  "plant_outlet": {
+   "lines": "2\u00d7600 \u0645\u0645 (T1)\u060c 500 \u0645\u0645 (M500)\u060c 900 \u0645\u0645 (H900)",
+   "manifold_m": 398,
+   "note": "\u0648\u0635\u0644\u0629 \u0645\u0634\u062a\u0631\u0643\u0629 \u0648\u0627\u062d\u062f\u0629\u061b \u0644\u0627 \u062a\u064f\u0636\u0627\u0641 \u0625\u0644\u0649 \u0637\u0648\u0644 \u0623\u064a \u062e\u0637 \u0646\u0627\u0642\u0644"
+  },
+  "pump_groups": {
+   "T-RH": 266.0,
+   "T-RN": 162.5,
+   "plant": 89.2
+  },
+  "low_ground": {
+   "DMA-09": 6.02,
+   "DMA-10": 6.1,
+   "DMA-11": 5.82,
+   "note": "PRV-04 \u064805 \u064a\u062e\u062f\u0645\u0627\u0646 \u0627\u0644\u0623\u062c\u0632\u0627\u0621 \u0627\u0644\u0623\u0648\u0637\u0649 \u0645\u0646 95 \u0645 \u0641\u0642\u0637. DMA-11 \u0633\u0644\u064a\u0645 \u0639\u0646\u062f 148\u061b \u0644\u0648 \u0627\u0644\u0628\u0648\u0633\u062a\u0631 \u0637\u0644\u0639 150 \u064a\u0648\u0635\u0644 6.01 \u0641\u0644\u0627\u0632\u0645 10 \u0645 \u0628\u0627\u0644\u0636\u0628\u0637"
+  },
+  "intake": {
+   "lat": 27.2157,
+   "lon": 31.1674,
+   "note": "\u0645\u0623\u062e\u0630 \u0639\u0644\u0649 \u0636\u0641\u0629 \u0627\u0644\u0646\u064a\u0644\u061b \u0627\u0644\u0637\u0648\u0644 \u0627\u0644\u0645\u0646\u0634\u0648\u0631 18\u201320 \u0643\u0645\u060c \u0627\u0644\u0645\u0633\u0627\u0631 \u0648\u0627\u0644\u0645\u0648\u0642\u0639 \u063a\u064a\u0631 \u0645\u0646\u0634\u0648\u0631\u064a\u0646\u061b \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0627\u0644\u0645\u0633\u062a\u0642\u064a\u0645\u0629 \u0644\u0644\u0645\u062d\u0637\u0629 13.6 \u0643\u0645",
+   "published_length_km": "18-20"
+  },
+  "length_basis": "\u0623\u0637\u0648\u0627\u0644 \u0627\u0644\u0645\u0633\u0627\u0631\u0627\u062a \u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u0634\u0628\u0643\u0629 \u0634\u0648\u0627\u0631\u0639 OSM (\u0642\u064a\u0627\u0633\u060c \u0648\u0644\u064a\u0633\u062a \u0645\u0646\u0634\u0648\u0631\u0629) \u0628\u0639\u062f \u062a\u0648\u0633\u064a\u0639 \u0646\u0637\u0627\u0642 \u0627\u0644\u0631\u0633\u0645",
+  "prv_note": "PRV-01 \u0623\u064f\u0644\u063a\u064a: \u0644\u0627 \u064a\u0648\u062c\u062f \u062e\u0637 \u0645\u0646 \u062e\u0632\u0627\u0646 \u0627\u0644\u0631\u062d\u0627\u0628 \u0625\u0644\u0649 \u0645\u0646\u0637\u0642\u0629 2\u061b \u0645\u0646\u0633\u0648\u0628 \u0645\u0646\u0637\u0642\u0629 2 \u064a\u0623\u062a\u064a \u0645\u0646 P-02 \u0639\u0646\u062f \u062e\u0632\u0627\u0646 \u0627\u0644\u062f\u0627\u0626\u0631\u064a (100+36=136).",
+  "criteria": {
+   "p_inlet_min_bar": 2.5,
+   "p_worst_customer_min_bar": 1.5,
+   "internal_allowance_bar": 1.0,
+   "fire_flow_ls": 15.0,
+   "fire_duration_h": 2,
+   "fire_residual_min_bar": 1.5,
+   "fire_volume_m3": 108,
+   "v_max_ms": 1.5,
+   "hf_max_m": 5.0,
+   "C": 130
+  },
+  "fire_note": "\u062a\u062f\u0641\u0642 \u062d\u0631\u064a\u0642 15 \u0644\u062a\u0631/\u062b \u0644\u0645\u062f\u0629 \u0633\u0627\u0639\u062a\u064a\u0646 (108 \u0645\u00b3). \u0627\u0644\u0636\u063a\u0637 \u0639\u0646\u062f \u0645\u062f\u062e\u0644 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 2.53\u20133.36 \u0628\u0627\u0631\u060c \u0648\u0639\u0646\u062f \u0623\u0633\u0648\u0623 \u0639\u0645\u064a\u0644 \u0628\u0639\u062f \u0628\u062f\u0644 \u0627\u0644\u0634\u0628\u0643\u0629 \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629 1.53\u20132.36 \u0628\u0627\u0631 \u2014 \u0643\u0644\u0647 \u0641\u0648\u0642 1.5.",
+  "epanet_note": "\u0645\u062d\u0627\u0643\u0627\u0629 24 \u0633\u0627\u0639\u0629 \u0628\u062a\u0648\u0627\u0632\u0646 \u0633\u0627\u0639\u064a: \u0623\u062f\u0646\u0649 \u0645\u0633\u062a\u0648\u0649 \u0627\u0644\u062f\u0627\u0626\u0631\u064a 2,718 \u0645\u0646 3,000 \u0645\u00b3\u060c \u0627\u0644\u0631\u062d\u0627\u0628 2,614 \u0645\u0646 3,000\u060c \u0627\u0644\u0645\u0646\u0637\u0642\u0629 1 1,791 \u0645\u0646 2,000 \u2014 \u0645\u0641\u064a\u0634 \u0639\u062c\u0632. \u062a\u0634\u063a\u064a\u0644 EPANET \u0646\u0641\u0633\u0647 \u0644\u0633\u0647 \u0645\u0641\u062a\u0648\u062d.",
+  "subzone_note": "\u0643\u0644 \u0645\u0646\u0637\u0642\u0629 \u0639\u0632\u0644 \u062a\u062a\u0642\u0633\u0645 \u0644\u0645\u0646\u0627\u0637\u0642 \u0641\u0631\u0639\u064a\u0629 \u0628\u0639\u062f\u0627\u062f \u0639\u0644\u0649 \u0627\u0644\u0645\u062f\u062e\u0644 (300\u2013800 \u0648\u062d\u062f\u0629)\u060c \u0625\u062c\u0645\u0627\u0644\u064a 36 \u0645\u0646\u0637\u0642\u0629 \u0641\u0631\u0639\u064a\u0629 \u0644\u064020318 \u0648\u062d\u062f\u0629.",
+  "low_ground_note": "DMA-10: \u0627\u0644\u0636\u063a\u0637 \u0642\u0628\u0644 \u0627\u0644\u0645\u062d\u0628\u0633 \u0627\u0644\u062f\u0627\u062e\u0644\u064a 6.17 \u0628\u0627\u0631 \u0639\u0646\u062f \u0623\u0648\u0637\u0649 \u0623\u0631\u0636\u060c \u0648\u0628\u0639\u062f PRV-05 (\u062e\u0631\u0648\u062c 142 \u0645) = 5.58 \u0628\u0627\u0631 \u2014 \u0623\u064a \u0623\u0646 \u0627\u0644\u0633\u0642\u0641 6.0 \u0645\u062d\u0642\u0642 \u0641\u0639\u0644\u064a\u064b\u0627.",
+  "zone2_storage": "\u062a\u062e\u0632\u064a\u0646 \u0645\u0646\u0637\u0642\u0629 2 \u0627\u0644\u0645\u062d\u0633\u0648\u0628 \u0641\u064a \u0627\u0644\u062a\u0648\u0627\u0632\u0646 = 3,000 \u0645\u00b3 (\u062e\u0632\u0627\u0646 \u0627\u0644\u062f\u0627\u0626\u0631\u064a). \u0627\u0644\u062f\u0648\u0627\u0631 \u0627\u0644\u0634\u0631\u0642\u064a 750 \u0645\u00b3 \u0627\u062d\u062a\u064a\u0627\u0637\u064a \u0637\u0648\u0627\u0631\u0626 \u064a\u062d\u062a\u0627\u062c \u0628\u0648\u0633\u062a\u0631 \u0648\u0644\u0627 \u064a\u062f\u062e\u0644 \u0641\u064a \u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u064a\u0648\u0645\u064a.",
+  "pipe_note": "\u0627\u0644\u0645\u0648\u0627\u0633\u064a\u0631: \u062d\u062f\u064a\u062f \u0645\u0637\u064a\u0644 PN10 \u0644\u0642\u0637\u0631 300 \u0645\u0645 \u0648\u0623\u0643\u0628\u0631\u060c \u0648\u0628\u0648\u0644\u064a \u0625\u064a\u062b\u064a\u0644\u064a\u0646 PE100 PN16 \u0644\u0644\u0623\u0642\u0637\u0627\u0631 250 \u0645\u0645 \u0648\u0623\u0635\u063a\u0631. \u0627\u0644\u0634\u0628\u0643\u0629 \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629 \u062c\u0648\u0647 \u0643\u0644 DMA \u0644\u0633\u0647 \u0645\u0634 \u0645\u0635\u0645\u0645\u0629 (\u062a\u0627\u0633\u0643 5 \u06486).",
+  "pipe_totals_m": {
+   "200": 3482,
+   "250": 5554,
+   "300": 5643,
+   "400": 3584,
+   "500": 8335,
+   "600": 4132,
+   "900": 6208,
+   "1000": 398
+  },
+  "plant_storage_note": "\u062a\u062e\u0632\u064a\u0646 \u0627\u0644\u0645\u062d\u0637\u0629 6,000 \u0645\u00b3 = 7.53 \u0633\u0627\u0639\u0629 \u0639\u0644\u0649 \u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0637\u0644\u0628\u060c \u0648\u0627\u0644\u0627\u0646\u0642\u0637\u0627\u0639 \u0627\u0644\u0645\u0639\u0644\u0646 4\u201316 \u0633\u0627\u0639\u0629 (\u0645\u062a\u0648\u0633\u0637 10) \u064a\u0639\u0646\u064a \u0627\u062d\u062a\u064a\u0627\u062c 7,967 \u0645\u00b3 \u2014 \u0639\u062c\u0632 \u062d\u0648\u0627\u0644\u064a 2,000 \u0645\u00b3 \u0644\u0645 \u064a\u064f\u0639\u062a\u0645\u062f \u0628\u0639\u062f.",
+  "tank_z1_scope": {
+   "serves": [
+    "DMA-01",
+    "DMA-02",
+    "DMA-03"
+   ],
+   "avg_ls": 52.7,
+   "peak_ls": 123.4
+  },
+  "tank_z1_role": {
+   "normal_supply": "DMA-01 \u0648DMA-02 \u0648DMA-03 \u062a\u062a\u063a\u0630\u0649 \u0639\u0627\u062f\u064a\u064b\u0627 \u0645\u0646 \u062e\u0637 T1 \u0639\u0646\u062f \u0627\u0644\u0642\u0644\u0628 (plant:J-CORE) \u2014 \u062f\u0647 \u0645\u0633\u0627\u0631 \u0627\u0644\u062a\u063a\u0630\u064a\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064a",
+   "tank_role": "T-Z1 \u062a\u062e\u0632\u064a\u0646 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 1: \u064a\u062a\u0639\u0628\u0623 \u0645\u0646 T1 \u0639\u0628\u0631 P-05 (2\u00d770) \u0648\u064a\u0636\u062e \u0644\u0644\u0634\u0628\u0643\u0629 \u0639\u0646\u062f PRV-06 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u0627\u0646\u0642\u0637\u0627\u0639\u0627\u062a \u0648\u0627\u0644\u0630\u0631\u0648\u0627\u062a\u061b \u0645\u0634 \u0628\u062f\u064a\u0644 \u0639\u0646 \u0645\u0633\u0627\u0631 T1",
+   "operating_band": "\u0627\u0644\u0634\u0631\u064a\u0637 \u0627\u0644\u062a\u0634\u063a\u064a\u0644\u064a 312 \u0645\u00b3 = 15.6% \u0645\u0646 \u0627\u0644\u062e\u0632\u0627\u0646\u060c \u0648\u0646\u0642\u0637\u0629 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0637\u0644\u0628 \u0639\u0646\u062f 1,588 \u0645\u00b3 (79.4%). \u0645\u0646 R \u0644\u0623\u0631\u0636\u064a\u0629 \u0627\u0644\u0623\u0645\u0627\u0646 950 \u0645\u00b3 = 2.14 \u0633\u0627\u0639\u0629 \u0639\u0646\u062f \u0630\u0631\u0648\u0629 123.4 \u0644\u062a\u0631/\u062b",
+   "sensitivity": "\u0639\u0644\u0649 60 \u0644\u062a\u0631/\u062b \u0627\u0644\u0634\u0631\u064a\u0637 \u064a\u0646\u0632\u0644 \u0644\u0640154 \u0645\u00b3\u060c \u0648\u0639\u0644\u0649 55 \u0644\u062a\u0631/\u062b \u0645\u0641\u064a\u0634 \u062f\u0648\u0631\u0629 \u062e\u0627\u0644\u0635 \u2014 \u0623\u064a \u0646\u0645\u0648 \u0641\u064a \u0637\u0644\u0628 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 1 \u0628\u064a\u0627\u0643\u0644 \u0627\u0644\u0634\u0631\u064a\u0637 \u0627\u0644\u0623\u0648\u0644"
+  },
+  "feeder_kind_note": "\u062d\u0642\u0644 from \u0641\u064a feeders \u0628\u064a\u0633\u062c\u0644 \u0627\u0644\u0648\u0635\u0644\u0629 \u0627\u0644\u0647\u064a\u062f\u0631\u0648\u0644\u064a\u0643\u064a\u0629\u061b \u0627\u0644\u062a\u063a\u0630\u064a\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629 \u0644\u0643\u0644 \u0645\u0646\u0637\u0642\u0629 \u0645\u0630\u0643\u0648\u0631\u0629 \u0641\u064a tank_z1_role \u0648feed_note.",
+  "generation_note": "\u062d\u0632\u0645\u0629 Package A: N+1 \u0643\u0647\u0631\u0628\u0627\u0626\u064a \u0644\u0643\u0644 \u0645\u062c\u0645\u0648\u0639\u0629 \u0637\u0644\u0645\u0628\u0627\u062a\u060c \u0648\u0642\u0648\u062f 24 \u0633\u0627\u0639\u0629\u060c ATS \u0648VFD. \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u0642\u062f\u064a\u0631\u064a\u0629 30\u201343 \u0645\u0644\u064a\u0648\u0646 \u062c\u0646\u064a\u0647 (14\u201320 \u0623\u0644\u0641/\u0643VA). \u0627\u0644\u0623\u0633\u0627\u0633: \u0627\u0644\u0627\u0646\u0642\u0637\u0627\u0639 \u0627\u0644\u0645\u0633\u062c\u0644 \u0643\u0627\u0646 \u0642\u0637\u0639 \u0643\u0647\u0631\u0628\u0627\u0621\u060c \u0648\u0645\u0646 \u063a\u064a\u0631 \u062a\u0648\u0644\u064a\u062f \u0627\u062d\u062a\u064a\u0627\u0637\u064a \u0643\u0644 \u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0645\u062d\u0628\u0648\u0633 \u0648\u0631\u0627 \u0637\u0644\u0645\u0628\u0627\u062a \u0645\u064a\u062a\u0629.",
+  "outage_matrix": {
+   "power_only": "\u0645\u0648\u0644\u062f\u0627\u062a \u062a\u063a\u0637\u064a \u0643\u0644 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a + \u0627\u0644\u062a\u062e\u0632\u064a\u0646\u061b \u0627\u0644\u0645\u062f\u0629 \u0627\u0644\u0645\u063a\u0637\u0627\u0629 = \u0627\u0644\u0648\u0642\u0648\u062f 24 \u0633\u0627\u0639\u0629",
+   "source_only": "\u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0627\u0644\u0623\u0631\u0636\u064a 6,000 \u0645\u00b3 = 7.53 \u0633\u0627\u0639\u0629 \u0645\u062a\u0648\u0633\u0637 / 5.79 \u0623\u0642\u0635\u0649 \u064a\u0648\u0645\u061b \u0627\u0644\u0637\u0644\u0645\u0628\u0627\u062a \u0634\u063a\u0627\u0644\u0629",
+   "both": "\u0627\u0644\u0623\u0636\u0639\u0641 \u0645\u0646 \u0627\u0644\u0627\u062b\u0646\u064a\u0646\u061b \u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u064a\u063a\u0637\u064a 7.5 \u0633\u0627\u0639\u0629 \u0648\u0627\u0644\u0648\u0642\u0648\u062f 24 \u0633\u0627\u0639\u0629\u060c \u0648\u0627\u0644\u0642\u064a\u062f \u0647\u0648 \u0627\u0644\u062a\u062e\u0632\u064a\u0646"
+  }
+ },
+ "runtime_s": 98.52245378494263,
+ "attribution_paired": [
+  {
+   "label": "plant outages switched off",
+   "n": 30,
+   "base_mean": 17.533333333333335,
+   "scenario_mean": 8.4,
+   "diff_mean": 9.133333333333333,
+   "diff_sd": 22.349844642761067,
+   "diff_se": 4.080504689192075,
+   "reduced_years": 17,
+   "same_years": 2,
+   "increased_years": 11
+  },
+  {
+   "label": "pipe breaks switched off",
+   "n": 30,
+   "base_mean": 17.533333333333335,
+   "scenario_mean": 4.566666666666666,
+   "diff_mean": 12.966666666666667,
+   "diff_sd": 20.27228540533986,
+   "diff_se": 3.7011960028958004,
+   "reduced_years": 19,
+   "same_years": 4,
+   "increased_years": 7
+  },
+  {
+   "label": "pump unit failures switched off",
+   "n": 30,
+   "base_mean": 17.533333333333335,
+   "scenario_mean": 17.766666666666666,
+   "diff_mean": -0.23333333333333334,
+   "diff_sd": 23.038639041594642,
+   "diff_se": 4.206260765766862,
+   "reduced_years": 12,
+   "same_years": 1,
+   "increased_years": 17
+  }
+ ],
+ "design_version": "v27",
+ "generated_at": "2026-12-17T02:01:33.346846+00:00",
+ "simulation_seed_count": 30,
+ "horizon_hours": 8760,
+ "schema_version": "1.0"
+}

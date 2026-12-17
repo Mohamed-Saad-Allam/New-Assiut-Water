@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0B0E14;
+    color: #E6EDF3;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.48;
+  }
+
+  @media (max-width: 1440px) {
+    html,
+    body,
+    #root {
+      font-size: 13.5px;
+    }
+  }
+
+  :focus-visible {
+    outline: 1.5px solid #0EA5E9;
+    outline-offset: 2px;
+  }
+}
+
+.num,
+.font-mono-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.ar-text {
+  font-family: var(--font-ar);
+}
+
+/* Industrial SCADA Charcoal Panels — Zero Transparency, Crisp Hairline Borders */
+.studio-card {
+  background: #12161E;
+  border: 1px solid #262D3B;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  color: #E6EDF3;
+}
+
+.studio-card-solid {
+  background: #0F131A;
+  border: 1px solid #30394A;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  color: #E6EDF3;
+}
+
+/* Primary SCADA Action */
+.grad-purple-magenta {
+  background: #0284C7;
+  border: 1px solid #0EA5E9;
+  color: #FFFFFF;
+}
+.grad-purple-magenta:hover {
+  background: #0369A1;
+}
+
+/* Precision Range Sliders */
+input[type="range"].decision-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #262D3B;
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"].decision-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: #0EA5E9;
+  cursor: pointer;
+  border: 1.5px solid #0B0E14;
+}
+
+/* Unified High-Contrast Map Callout Tags */
+.callout-box {
+  background: rgba(9, 13, 21, 0.94);
+  border: 1.5px solid rgba(226, 232, 240, 0.55);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(2, 6, 23, 0.9);
+  border-radius: 6px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #F8FAFC;
+}
+.callout-box.hero-purple {
+  background: #0369A1;
+  border: 2px solid #7DD3FC;
+  color: #FFFFFF;
+}
+.callout-box.alert-red {
+  background: #7F1D1D;
+  border: 1.5px solid #FB7185;
+  color: #FFE4E6;
+}
+.callout-stem {
+  width: 2px;
+  height: 10px;
+  margin: 0 auto;
+  background: #F8FAFC;
+  box-shadow: 0 0 2px rgba(2, 6, 23, 0.95);
+}
+
+/* Full Holographic X-Ray Sub-Surface Theme */
+[data-theme='xray'] header {
+  background: rgba(5, 13, 27, 0.88) !important;
+  border-bottom-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 2px 24px rgba(14, 165, 233, 0.18);
+  backdrop-filter: blur(10px);
+}
+
+[data-theme='xray'] .studio-card {
+  background: rgba(6, 16, 34, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(14, 165, 233, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+[data-theme='xray'] .studio-card-solid {
+  background: rgba(5, 14, 30, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.52);
+  box-shadow: 0 8px 30px rgba(2, 8, 22, 0.78), inset 0 0 22px rgba(14, 165, 233, 0.12);
+  backdrop-filter: blur(10px);
+}
+
+[data-theme='xray'] .callout-box {
+  background: rgba(4, 14, 30, 0.88);
+  border: 1.5px solid rgba(56, 189, 248, 0.8);
+  box-shadow: 0 0 14px rgba(14, 165, 233, 0.38), inset 0 0 8px rgba(56, 189, 248, 0.14);
+}
+
+[data-theme='xray'] .callout-stem {
+  background: #38BDF8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+}
+
+[data-theme='xray'] .xray-scan-badge {
+  background: rgba(4, 15, 32, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 20px rgba(14, 165, 233, 0.28), inset 0 0 12px rgba(56, 189, 248, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.panel-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.panel-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: #2E3748;
+  border-radius: 2px;
+}
+
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  display: none !important;
+}

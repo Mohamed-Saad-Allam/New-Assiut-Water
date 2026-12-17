@@ -1,0 +1,21 @@
+{
+ "file": "basemap_2026.jpg",
+ "north": 27.295,
+ "south": 27.235,
+ "east": 31.35,
+ "west": 31.259,
+ "crs": "EPSG:4326",
+ "acquired_at": "2026-12-13",
+ "acquired_at_latest": "2026-12-13",
+ "mosaic": [],
+ "resolution_m": 10.0,
+ "native_resolution_m": 10.0,
+ "size_px": [
+  910,
+  677
+ ],
+ "source": "Copernicus Sentinel-2C, scene S2C_36RUR_20261213_0_L2A",
+ "attribution": "Contains modified Copernicus Sentinel data 2026",
+ "license": "Copernicus Sentinel data, free and open",
+ "note": "Newest imagery of the city by 2.5 years, but 10 m: built-up extent only, no streets or roofs. Optional layer, not the default basemap."
+}

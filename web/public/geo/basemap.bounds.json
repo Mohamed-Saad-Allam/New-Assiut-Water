@@ -1,0 +1,36 @@
+{
+ "file": "basemap.jpg",
+ "north": 27.295005,
+ "south": 27.234999,
+ "east": 31.350002,
+ "west": 31.258979,
+ "crs": "EPSG:4326",
+ "acquired_at": "2024-01-13",
+ "acquired_at_latest": "2025-09-29",
+ "acquired_at_note": "Mosaic of two acquisitions split by a clean north-south seam at lon 31.2885: west of it 2025-09-29 GeoEye-1 at 0.46 m, east of it 2024-01-13 WorldView-2 at 0.50 m. Dates read from Esri's own metadata at 256 sample points. acquired_at is the older of the two, so nothing in the app claims a fresher image than exists.",
+ "mosaic": [
+  {
+   "side": "west of lon 31.2885",
+   "date": "2025-09-29",
+   "sensor": "GeoEye-1",
+   "native_gsd_m": 0.46,
+   "districts": 18
+  },
+  {
+   "side": "east of lon 31.2885",
+   "date": "2024-01-13",
+   "sensor": "WorldView-2",
+   "native_gsd_m": 0.5,
+   "districts": 32
+  }
+ ],
+ "resolution_m": 2.389,
+ "native_resolution_m": 0.46,
+ "size_px": [
+  4242,
+  3146
+ ],
+ "source": "Esri World Imagery",
+ "attribution": "Esri, Maxar, GeoEye, Earthstar Geographics, and the GIS User Community",
+ "license": "Esri World Imagery is not open data. Attribution required; fine for this university project. For any public or commercial use, replace with the Sentinel-2 layer (Copernicus, open)."
+}
