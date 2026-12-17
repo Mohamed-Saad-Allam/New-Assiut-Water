@@ -1,15 +1,29 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { loadAllData } from './data/loaders';
 import type { DataLoadError, LoadedDataset } from './data/types';
 import { useView } from './store/useView';
-import { TwinCanvas } from './scene/TwinCanvas';
 import { TopBar } from './ui/TopBar';
-import { OperationsOverlay } from './ui/OperationsOverlay';
-import { OverviewOverlay } from './ui/OverviewOverlay';
-import { AnalyticsOverlay } from './ui/AnalyticsOverlay';
-import { SimulationModal } from './ui/SimulationModal';
 import { SimPlaybackController } from './ui/SimPlaybackController';
-import { XrayHudOverlay } from './ui/XrayHudOverlay';
+import { MapViewportSkeleton, OverlaySideSkeleton } from './components/ui/PanelSkeleton';
+
+const TwinCanvas = React.lazy(() =>
+  import('./scene/TwinCanvas').then((m) => ({ default: m.TwinCanvas })),
+);
+const OperationsOverlay = React.lazy(() =>
+  import('./ui/OperationsOverlay').then((m) => ({ default: m.OperationsOverlay })),
+);
+const OverviewOverlay = React.lazy(() =>
+  import('./ui/OverviewOverlay').then((m) => ({ default: m.OverviewOverlay })),
+);
+const AnalyticsOverlay = React.lazy(() =>
+  import('./ui/AnalyticsOverlay').then((m) => ({ default: m.AnalyticsOverlay })),
+);
+const SimulationModal = React.lazy(() =>
+  import('./ui/SimulationModal').then((m) => ({ default: m.SimulationModal })),
+);
+const XrayHudOverlay = React.lazy(() =>
+  import('./ui/XrayHudOverlay').then((m) => ({ default: m.XrayHudOverlay })),
+);
 
 export default function App(): React.ReactElement {
   const [data, setData] = useState<LoadedDataset | null>(null);
@@ -18,6 +32,7 @@ export default function App(): React.ReactElement {
   const lang = useView((s) => s.lang);
   const activeTab = useView((s) => s.activeTab);
   const mapStyle = useView((s) => s.mapStyle);
+  const simModalOpen = useView((s) => s.simModalOpen);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
 
   // Load & validate required JSON inputs at startup
@@ -145,25 +160,37 @@ export default function App(): React.ReactElement {
       onMouseLeave={handlePointerOut}
       className="relative h-screen w-screen overflow-hidden bg-[#0B1120] text-slate-100"
     >
-      {/* Full-bleed MapLibre GL JS + Three.js Mercator Viewport */}
-      <TwinCanvas data={data} />
+      {/* Full-bleed MapLibre GL JS + Three.js Mercator Viewport (code-split for fast FCP) */}
+      <Suspense fallback={<MapViewportSkeleton />}>
+        <TwinCanvas data={data} />
+      </Suspense>
 
       {/* Top Navigation Bar */}
       <TopBar data={data} />
 
       {/* X-Ray Sub-Surface Mode Telemetry HUD */}
-      <XrayHudOverlay data={data} />
+      {mapStyle === 'xray' && (
+        <Suspense fallback={null}>
+          <XrayHudOverlay data={data} />
+        </Suspense>
+      )}
 
       {/* Floating Solid Dark Workspace Overlays */}
-      {activeTab === 'operations' && <OperationsOverlay data={data} />}
-      {activeTab === 'overview' && <OverviewOverlay data={data} />}
-      {activeTab === 'analytics' && <AnalyticsOverlay data={data} />}
+      <Suspense fallback={<OverlaySideSkeleton />}>
+        {activeTab === 'operations' && <OperationsOverlay data={data} />}
+        {activeTab === 'overview' && <OverviewOverlay data={data} />}
+        {activeTab === 'analytics' && <AnalyticsOverlay data={data} />}
+      </Suspense>
 
       {/* Global Replay Clock & Live Incident Camera Tracker */}
       <SimPlaybackController data={data} />
 
       {/* Interactive SimPy Simulation Input Modal */}
-      <SimulationModal data={data} />
+      {simModalOpen && (
+        <Suspense fallback={null}>
+          <SimulationModal data={data} />
+        </Suspense>
+      )}
 
       {/* Delegated [data-src] Hover Tooltip */}
       <div

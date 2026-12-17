@@ -81,9 +81,9 @@ if (design && results) {
 
 const optionalFiles = [
   { label: 'timeseries.json', p: timeseriesPath },
-  { label: 'public/geo/basemap.jpg', p: path.join(webRoot, 'public', 'geo', 'basemap.jpg') },
+  { label: 'public/geo/basemap.webp', p: path.join(webRoot, 'public', 'geo', 'basemap.webp') },
   { label: 'public/geo/basemap.bounds.json', p: path.join(webRoot, 'public', 'geo', 'basemap.bounds.json') },
-  { label: 'public/geo/basemap_2026.jpg', p: path.join(webRoot, 'public', 'geo', 'basemap_2026.jpg') },
+  { label: 'public/geo/basemap_2026.webp', p: path.join(webRoot, 'public', 'geo', 'basemap_2026.webp') },
   { label: 'public/geo/basemap_2026.bounds.json', p: path.join(webRoot, 'public', 'geo', 'basemap_2026.bounds.json') },
   { label: 'public/geo/buildings.geojson', p: path.join(webRoot, 'public', 'geo', 'buildings.geojson') },
   { label: 'public/geo/roads.geojson', p: path.join(webRoot, 'public', 'geo', 'roads.geojson') },

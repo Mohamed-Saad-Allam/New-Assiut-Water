@@ -64,7 +64,7 @@ export const OverviewOverlay: React.FC<OverviewOverlayProps> = ({ data }) => {
   return (
     <div className="pointer-events-none fixed inset-0 top-[3.25rem] z-20 flex justify-between gap-4 p-3 text-[#E6EDF3]">
       {/* العمود الأيمن: ملخص التصميم + إتاحة الخطوط + مفتاح الأحياء */}
-      <div className="pointer-events-auto flex w-[288px] 2xl:w-[336px] 2xl:w-[388px] flex-col gap-2">
+      <div className="pointer-events-auto flex w-[288px] flex-col gap-2 2xl:w-[336px]">
         <div
           data-src="design.params, design.tanks, results.design_p"
           className="studio-card rounded-md p-3"

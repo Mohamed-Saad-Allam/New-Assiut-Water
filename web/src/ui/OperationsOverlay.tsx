@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { LoadedDataset } from '../data/types';
 import { METRICS } from '../data/metrics';
 import { computeErlangC } from '../lib/erlang';
@@ -12,7 +12,15 @@ import {
   type SimIncident,
 } from '../lib/incidents';
 import { runCustomSimulationJob } from '../lib/simApi';
+import { DrawerSkeleton } from '../components/ui/PanelSkeleton';
 import { SelectedInfoCard } from './SelectedInfoCard';
+
+const LazyScenariosDrawer = React.lazy(() =>
+  import('./ScenariosDrawer').then((m) => ({ default: m.ScenariosDrawer })),
+);
+const LazyBottomTelemetryDrawer = React.lazy(() =>
+  import('./BottomTelemetryDrawer').then((m) => ({ default: m.BottomTelemetryDrawer })),
+);
 import {
   DEFAULT_SIM_PARAMS,
   useView,
@@ -332,7 +340,7 @@ export const OperationsOverlay: React.FC<OperationsOverlayProps> = ({ data }) =>
     <div className="pointer-events-none fixed inset-0 top-[3.25rem] z-20 flex flex-col justify-between p-3 text-[#E6EDF3]">
       {/* الصف العلوي: مؤشرات التشغيل + المناطق (يمين) | السيناريوهات (يسار) */}
       <div className="flex items-start justify-between gap-3">
-        <div className="pointer-events-auto flex w-[288px] 2xl:w-[336px] 2xl:w-[388px] shrink-0 flex-col gap-2">
+        <div className="pointer-events-auto flex w-[288px] shrink-0 flex-col gap-2 2xl:w-[336px]">
           <div className="grid grid-cols-2 gap-1.5">
             {/* مؤشر 1: عجز الإمداد */}
             <div
@@ -530,81 +538,25 @@ export const OperationsOverlay: React.FC<OperationsOverlayProps> = ({ data }) =>
           </button>
 
           {scenariosDrawerOpen && (
-            <aside className="studio-card-solid flex w-[276px] 2xl:w-[320px] flex-col gap-2 rounded-md p-3">
-              <div className="flex items-center justify-between text-[0.76rem] font-semibold text-[#8B949E]">
-                <span>تشغيل سيناريو حي على SimPy</span>
-                <span dir="ltr" className="font-mono-num">
-                  {customRun ? customRun.run_id : data.results.design_version ?? data.design.params.version}
-                </span>
-              </div>
-
-              <div data-src="run_custom.py scenarios & results.json reference" className="space-y-1">
-                {measuredScenarios.map((sc) => {
-                  const isBusy = scenarioBusyId === sc.id;
-                  const isSelected =
-                    hasSimResults &&
-                    (activeScenarioId === sc.id ||
-                      (!customRun &&
-                        sensitivity.group === sc.sel.group &&
-                        sensitivity.index === sc.sel.index));
-                  return (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleRunScenario(sc)}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded border px-2.5 py-1.5 text-right text-[0.84rem] transition ${
-                        isSelected
-                          ? 'border-[#0EA5E9] bg-[#0EA5E9]/15 font-semibold text-[#38BDF8]'
-                          : 'border-[#262D3B] bg-[#151A23] text-[#E6EDF3] hover:border-[#3A4559]'
-                      } ${isBusy ? 'opacity-70' : ''}`}
-                    >
-                      <span className="truncate pl-2">
-                        {isBusy ? 'جارٍ التشغيل...' : sc.label}
-                      </span>
-                      <span dir="ltr" className="font-mono-num shrink-0 font-semibold">
-                        {fmtNum(sc.shortH, 1)} h
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {scenarioError && (
-                <div className="rounded border border-rose-500/40 bg-rose-950/50 px-2 py-1 text-[0.76rem] text-rose-300">
-                  {scenarioError}
-                </div>
-              )}
-
-              {customRun && (
-                <div className="rounded border border-[#0EA5E9]/40 bg-[#0EA5E9]/10 p-2 text-[0.76rem] text-[#E6EDF3]">
-                  <div className="flex items-center justify-between font-semibold text-[#38BDF8]">
-                    <span>تشغيل حي ({customRun.inputs.n_reps} reps · {customRun.elapsed_s}s)</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCustomRun(null);
-                        setActiveScenarioId(null);
-                      }}
-                      className="cursor-pointer underline"
-                    >
-                      مسح
-                    </button>
-                  </div>
-                  <div className="font-mono-num mt-0.5 text-[#8B949E]">
-                    Pop {fmtInt(customRun.inputs.population)} · Break {customRun.inputs.break_scale}× · {incidents.length} أحداث
-                  </div>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setSimModalOpen(true)}
-                className="w-full cursor-pointer rounded border border-[#0EA5E9]/50 bg-[#151A23] py-1.5 text-[0.84rem] font-semibold text-[#38BDF8] transition hover:bg-[#0EA5E9]/10"
-              >
-                إعداد تشغيل مخصص (SimPy)
-              </button>
-            </aside>
+            <Suspense fallback={<DrawerSkeleton compact />}>
+              <LazyScenariosDrawer
+                data={data}
+                measuredScenarios={measuredScenarios}
+                scenarioBusyId={scenarioBusyId}
+                scenarioError={scenarioError}
+                activeScenarioId={activeScenarioId}
+                hasSimResults={hasSimResults}
+                customRun={customRun}
+                sensitivity={sensitivity}
+                incidentsCount={incidents.length}
+                onRunScenario={handleRunScenario}
+                onClearCustomRun={() => {
+                  setCustomRun(null);
+                  setActiveScenarioId(null);
+                }}
+                onOpenSimModal={() => setSimModalOpen(true)}
+              />
+            </Suspense>
           )}
 
           {selectedId && (
@@ -625,112 +577,20 @@ export const OperationsOverlay: React.FC<OperationsOverlayProps> = ({ data }) =>
       {/* الشريط السفلي */}
       <div className="pointer-events-auto flex flex-col gap-1.5">
         {bottomDrawerOpen && hasSimResults && (
-          <div className="studio-card rounded-md p-3">
-            <div className="mb-2 flex items-center justify-between border-b border-[#262D3B] pb-1.5">
-              <div className="flex items-center gap-3 text-[0.84rem]">
-                <span className="font-semibold text-[#E6EDF3]">
-                  حالة التشغيل الحي — {customRun ? `${customRun.run_id} (${customRun.elapsed_s}s)` : 'المرجع الأساسي'}
-                </span>
-                {shortDmasAtHour.size > 0 && (
-                  <span className="rounded bg-rose-950/80 px-2 py-0.5 text-[0.76rem] font-semibold text-rose-300 border border-rose-500/40">
-                    عجز حالي في: {Array.from(shortDmasAtHour).map(sectorLabelAr).join('، ')}
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setBottomDrawerOpen(false)}
-                className="cursor-pointer rounded px-2 py-0.5 text-[0.76rem] text-[#8B949E] hover:bg-[#1C222D] hover:text-white"
-              >
-                إخفاء
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div data-src="timeseries.hourly.demand_ls[h]" className="px-1">
-                <div className="mb-1 flex items-center justify-between">
-                  <div className="text-xs font-semibold text-[#E6EDF3]">منحنى الطلب (48h)</div>
-                  <div className="flex items-center gap-2 text-[0.76rem] text-[#8B949E]">
-                    {ts && (
-                      <span dir="ltr" className="font-mono-num">
-                        {fmtNum(ts.hourly.demand_ls[hIdx] ?? 0, 1)} L/s · {shortDmasAtHour.size} short
-                      </span>
-                    )}
-                    {pMinBar !== undefined && (
-                      <span dir="ltr" className="font-mono-num text-[#38BDF8]">
-                        P &lt; {pMinBar} bar
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {demandWindowPath ? (
-                  <svg viewBox="0 0 300 50" className="h-11 w-full overflow-visible" aria-hidden="true">
-                    <line x1="0" y1="43" x2="300" y2="43" stroke="#262D3B" strokeWidth="1" />
-                    <path d={demandWindowPath.area} fill="rgba(14, 165, 233, 0.14)" />
-                    <path d={demandWindowPath.line} fill="none" stroke="#38BDF8" strokeWidth="1.6" />
-                    <line
-                      x1={demandWindowPath.cursorX}
-                      y1="3"
-                      x2={demandWindowPath.cursorX}
-                      y2="45"
-                      stroke="#E6EDF3"
-                      strokeWidth="1"
-                      strokeDasharray="2,2"
-                    />
-                    <circle
-                      cx={demandWindowPath.cursorX}
-                      cy={demandWindowPath.cursorY}
-                      r="2.8"
-                      fill="#38BDF8"
-                      stroke="#0E1117"
-                      strokeWidth="1.2"
-                    />
-                  </svg>
-                ) : (
-                  <div className="flex h-11 items-center justify-center text-[0.76rem] text-[#6B7686]">
-                    لا توجد بيانات زمنية
-                  </div>
-                )}
-              </div>
-
-              <div
-                data-src="results.monte_carlo.tanks.{cap,dead,min_mean} & qr_setpoints.R_op"
-                className="px-1"
-              >
-                <div className="mb-1 flex items-center justify-between">
-                  <div className="text-xs font-semibold text-[#E6EDF3]">مناسيب الخزانات عند الساعة {fmtInt(replayHour)}</div>
-                  <span dir="ltr" className="font-mono-num text-[0.76rem] text-[#8B949E]">
-                    {fmtInt(storageInBalance)} m³ Bal
-                  </span>
-                </div>
-                <div className="space-y-1 text-[0.76rem]">
-                  {tankReserves.slice(1).map((tk) => (
-                    <div key={tk.id}>
-                      <div className="mb-0.5 flex justify-between">
-                        <span className="font-medium text-[#E6EDF3]">
-                          {tk.label}
-                          {tk.rOp !== undefined && (
-                            <span dir="ltr" className="font-mono-num mr-1 text-[0.68rem] text-[#6B7686]">
-                              (R={fmtInt(tk.rOp)})
-                            </span>
-                          )}
-                        </span>
-                        <span dir="ltr" className="font-mono-num text-[#8B949E]">
-                          {tk.pct}% ({fmtInt(tk.val)} / {fmtInt(tk.cap)} m³)
-                        </span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-sm bg-[#1E232D]">
-                        <div
-                          className={`h-full transition-all ${tk.barCls}`}
-                          style={{ width: `${tk.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <Suspense fallback={<DrawerSkeleton />}>
+            <LazyBottomTelemetryDrawer
+              customRun={customRun}
+              shortDmasAtHour={shortDmasAtHour}
+              ts={ts}
+              hIdx={hIdx}
+              replayHour={replayHour}
+              pMinBar={pMinBar}
+              storageInBalance={storageInBalance}
+              tankReserves={tankReserves}
+              demandWindowPath={demandWindowPath}
+              onClose={() => setBottomDrawerOpen(false)}
+            />
+          </Suspense>
         )}
 
         {/* شريط العرض الزمني + التنقل السريع للأعطال */}

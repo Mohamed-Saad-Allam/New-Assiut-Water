@@ -966,7 +966,7 @@ export const TwinCanvas: React.FC<TwinCanvasProps> = ({ data }) => {
       if (!map.getSource(SENTINEL_SOURCE_ID)) {
         map.addSource(SENTINEL_SOURCE_ID, {
           type: 'image',
-          url: '/geo/basemap_2026.jpg',
+          url: '/geo/basemap_2026.webp',
           coordinates: [
             [b.west, b.north],
             [b.east, b.north],

@@ -217,12 +217,22 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('maplibre-gl')) return 'vendor-maplibre';
-            if (id.includes('/node_modules/three/')) return 'vendor-three-core';
-            if (id.includes('@react-three')) return 'vendor-r3f';
-            if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
-            if (id.includes('zod') || id.includes('zustand')) return 'vendor-state';
+          const norm = id.replace(/\\/g, '/');
+          if (norm.includes('/node_modules/')) {
+            if (norm.includes('/node_modules/maplibre-gl/')) return 'vendor-maplibre';
+            if (norm.includes('/node_modules/three/')) return 'vendor-three-core';
+            if (norm.includes('/node_modules/@react-three/')) return 'vendor-r3f';
+            if (
+              norm.includes('/node_modules/react/') ||
+              norm.includes('/node_modules/react-dom/') ||
+              norm.includes('/node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+            if (norm.includes('/node_modules/zod/') || norm.includes('/node_modules/zustand/')) {
+              return 'vendor-state';
+            }
+            return 'vendor-misc';
           }
           return undefined;
         },
